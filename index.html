@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Ujian, Materi & Tanya Soal — Lembaga Bimbingan Belajar PRIMA-A</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+    .math-scroll { overflow-x: auto; max-width: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-[#0B3B8C] text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Otomatis memuat logo-prima-a.jpg dari folder yang sama, dengan fallback jika belum tersedia -->
+        <div id="logoContainer" class="w-12 h-12 rounded-xl bg-white overflow-hidden flex items-center justify-center shadow border-2 border-amber-300 shrink-0">
+          <img id="brandLogoImg" src="logo-prima-a.jpg" alt="Logo PRIMA-A" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'text-[#0B3B8C] font-extrabold text-lg\'>★</span>';" />
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-wide leading-tight">LEMBAGA BIMBINGAN BELAJAR PRIMA-A</h1>
+          <p class="text-[11px] sm:text-xs text-amber-300 font-medium">Portal Ujian, Materi &amp; Tanya Soal • SD/MI • SMP/MTs • SMA/MA • UTBK-SNBT • SKD</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-end gap-1.5 ml-auto">
+        <!-- Tampilan Hari, Tanggal & Jam Realtime -->
+        <div id="realtimeClockBox" class="text-[11px] sm:text-xs font-bold text-amber-300 bg-white/10 border border-white/20 px-3 py-1 rounded-lg tracking-wide">
+          Memuat waktu...
+        </div>
+
+<div class="flex items-center gap-2">
+          <div class="flex flex-col items-end gap-1">
+            <span id="userBadge" class="hidden text-xs bg-white/15 border border-white/25 px-3 py-1.5 rounded-full font-semibold"></span>
+            <span id="tutorPointBadge" class="hidden text-[11px] bg-amber-400 text-[#0B3B8C] px-2.5 py-0.5 rounded-full font-extrabold">
+              ⭐ Poin: 0
+            </span>
+          </div>
+<button id="btnKoneksiSheets" onclick="openSettingsModal()" class="hidden text-xs bg-white/10 hover:bg-white/20 border border-white/25 px-3 py-1.5 rounded-lg font-medium transition">
+  ⚙ Koneksi Sheets
+</button>
+          <button id="btnLogout" onclick="logoutUser()" class="hidden text-xs bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg font-semibold transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="heroSection" class="bg-gradient-to-br from-[#0B3B8C] via-[#134EB5] to-[#1D63DC] text-white py-8 sm:py-11 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="inline-flex items-center gap-2 bg-white/15 border border-white/20 px-3.5 py-1 rounded-full text-xs font-semibold text-amber-300 mb-3">
+        <span>✨ TERINTEGRASI DENGAN SISTEM AKADEMIK PRIMA-A</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-2">
+        Mau belajar apa hari ini sobat PRIMA-A?
+      </h2>
+      <p class="text-base sm:text-lg font-semibold text-amber-300 mb-2">
+        Yuk akses penuh Simulasi Ujian/Try Out, Ringkasan Materi, dan Bank Soal PRIMA-A
+      </p>
+      <p class="text-xs sm:text-sm text-blue-100 max-w-3xl mb-6">
+        Dikhususkan bagi murid dan tentor Lembaga Bimbingan Belajar PRIMA-A dengan desain visual yang nyaman dan disesuaikan dengan per jenjang pendidikan.
+      </p>
+
+      <!-- KOTAK TANYA SOAL SULIT (TERKUNCI SEBELUM TOKEN AKTIF) -->
+      <div class="bg-white/10 backdrop-blur-sm border border-white/25 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 font-bold text-amber-300 text-sm sm:text-base">
+            <span>📸 Tanya Soal Sulit (Ketik/Upload Foto)</span>
+          </div>
+          <span id="askLockStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/90 text-white">
+            🔒 Terkunci (Khusus Token PRIMA-A)
+          </span>
+        </div>
+
+        <div id="askLockedOverlay" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1 bg-white/90 text-slate-500 rounded-xl px-4 py-3 text-sm flex items-center justify-between cursor-not-allowed">
+            <span>Ketik soal sulit atau unggah foto soal di sini...</span>
+            <span>📷</span>
+          </div>
+          <button onclick="scrollToGate()" class="bg-amber-400 hover:bg-amber-300 text-[#0B3B8C] font-extrabold px-5 py-3 rounded-xl text-sm shadow transition whitespace-nowrap">
+            Masukkan Token untuk Membuka
+          </button>
+        </div>
+
+        <div id="askUnlockedForm" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="askJenjang" class="rounded-xl px-3.5 py-2.5 text-slate-800 text-sm font-semibold bg-white">
+              <option value="SD 1-5">SD Kelas 1–5</option>
+              <option value="SD 6">SD/MI Kelas 6</option>
+              <option value="SMP" selected>SMP/MTs (7–9)</option>
+              <option value="SMA">SMA/MA (10–12)</option>
+              <option value="UTBK-SNBT">UTBK-SNBT</option>
+              <option value="SKD">SKD Kedinasan/CPNS</option>
+            </select>
+            <input id="askMapel" type="text" placeholder="Mata Pelajaran (mis. Matematika)" class="rounded-xl px-3.5 py-2.5 text-slate-800 text-sm bg-white" />
+            <label class="rounded-xl px-3.5 py-2.5 bg-amber-400 hover:bg-amber-300 text-[#0B3B8C] font-bold text-sm text-center cursor-pointer transition">
+              📷 Pilih / Foto Soal
+              <input id="askPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewAskPhoto(event)" />
+            </label>
+          </div>
+          <textarea id="askQuestionText" rows="2" placeholder="Ketik soal sulit di sini (mendukung rumus LaTeX seperti $x^2 + 2x - 8 = 0$)..." class="w-full rounded-xl px-4 py-2.5 text-slate-800 text-sm bg-white"></textarea>
+          <div id="askPhotoPreviewWrap" class="hidden flex items-center gap-3 bg-white/15 p-2.5 rounded-xl">
+            <img id="askPhotoPreview" class="h-16 w-16 object-cover rounded-lg border border-white" alt="Pratinjau Soal" />
+            <span id="askPhotoName" class="text-xs text-white flex-1 truncate"></span>
+            <button type="button" onclick="clearAskPhoto()" class="text-xs bg-rose-600 px-2.5 py-1 rounded-lg font-semibold">Hapus Foto</button>
+          </div>
+<div class="flex flex-wrap justify-end gap-2">
+            <button onclick="submitAskQuestion()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">
+              Kirim Pertanyaan ke Tentor PRIMA-A
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GERBANG MASUK TOKEN (SATU PORTAL DUA PERAN) -->
+  <main id="gateSection" class="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
+    <div class="text-center mb-6">
+      <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Gerbang Akses Portal PRIMA-A</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih peran masuk sesuai status Anda. Token murid otomatis aktif setelah pelunasan pembayaran di sistem admin PRIMA-A.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- KARTU MURID -->
+      <div class="bg-white rounded-2xl border-2 border-blue-100 shadow-sm p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-100 text-[#0B3B8C] flex items-center justify-center text-2xl font-bold mb-4">🎓</div>
+          <h4 class="text-lg font-extrabold text-slate-900">Masuk sebagai Murid</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Akses Try Out CAT/UTBK, Latihan Soal ramah jenjang (Kelas 1 SD–12 SMA, SNBT &amp; SKD), Ringkasan Materi, serta Tanya Soal Sulit (Ketik/Upload Foto).
+          </p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Token Aktif Murid</label>
+          <input id="studentTokenInput" type="text" placeholder="Masukkan token aktif Anda" class="w-full border border-slate-300 focus:border-[#0B3B8C] focus:outline-none rounded-xl px-4 py-3 text-sm font-semibold uppercase" />
+        </div>
+        <div class="mt-4 space-y-2">
+          <button onclick="loginWithToken('murid')" class="w-full bg-[#0B3B8C] hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-sm shadow transition">
+            Masuk Portal Murid
+          </button>
+        </div>
+      </div>
+
+      <!-- KARTU TENTOR -->
+      <div class="bg-white rounded-2xl border-2 border-amber-200 shadow-sm p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl font-bold mb-4">👩‍🏫</div>
+          <h4 class="text-lg font-extrabold text-slate-900">Masuk sebagai Tentor</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+            Gunakan token tentor yang sama dengan <strong>portal-tentor-soal</strong> untuk menyusun/mengunggah paket soal, materi/rangkuman, dan menjawab pertanyaan soal murid.
+          </p>
+<label class="block text-xs font-bold text-slate-700 mb-1">Token Tentor PRIMA-A</label>
+          <div class="relative flex items-center">
+            <input id="tutorTokenInput" type="password" placeholder="Masukkan token tentor..." class="w-full border border-slate-300 focus:border-amber-500 focus:outline-none rounded-xl pl-4 pr-12 py-3 text-sm font-semibold" />
+            <button type="button" id="toggleTutorTokenBtn" onclick="toggleTokenVisibility('tutorTokenInput', 'toggleTutorTokenBtn')" aria-label="Tampilkan atau sembunyikan token tentor" title="Tampilkan / sembunyikan token" class="absolute right-3 text-slate-500 hover:text-slate-800 p-1 rounded-lg transition">
+              <svg id="eyeIconTutor" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2">
+          <button onclick="loginWithToken('tentor')" class="w-full bg-amber-400 hover:bg-amber-300 text-[#0B3B8C] font-extrabold py-3 rounded-xl text-sm shadow transition">
+            Masuk Portal Tentor
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gateAlert" class="hidden mt-5 p-4 rounded-xl text-sm font-semibold"></div>
+  </main>
+
+  <!-- DASHBOARD MURID -->
+  <section id="studentDashboard" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <div id="studentWelcomeCard" class="rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-wrap items-center justify-between gap-4 bg-[#0B3B8C]">
+      <div>
+        <span id="studentLevelPill" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-amber-400 text-[#0B3B8C]"></span>
+        <h3 id="studentGreeting" class="text-xl sm:text-2xl font-extrabold mt-2"></h3>
+        <p id="studentModeDesc" class="text-xs sm:text-sm text-blue-100 mt-1"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchStudentTab('ujian')" id="tabBtnUjian" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 text-[#0B3B8C]">📝 Try Out &amp; Latihan</button>
+        <button onclick="switchStudentTab('materi')" id="tabBtnMateri" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white">📚 Materi &amp; Rangkuman</button>
+        <button onclick="switchStudentTab('riwayat')" id="tabBtnRiwayat" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white">📊 Riwayat &amp; Tanya Soal</button>
+      </div>
+    </div>
+<div id="studentMyAnswersCard" class="bg-white rounded-2xl border-2 border-blue-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h4 class="font-extrabold text-base text-[#0B3B8C]">📬 Hasil Pembahasan Soal Saya</h4>
+        <button type="button" onclick="muatAntreanTanyaSoalSheets_()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+          ↻ Segarkan Status
+        </button>
+      </div>
+      <div id="studentMyAnswersList" class="space-y-3 text-sm text-slate-700"></div>
+    </div>
+
+    <!-- TAB UJIAN & LATIHAN -->
+    <div id="studentTabUjian" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+    <!-- TAB MATERI & RANGKUMAN -->
+    <div id="studentTabMateri" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+    <!-- TAB RIWAYAT & TANYA SOAL -->
+    <div id="studentTabRiwayat" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <h4 class="font-extrabold text-base text-slate-900 mb-3">📊 Riwayat Nilai Try Out &amp; Latihan</h4>
+        <div id="studentHistoryList" class="space-y-2 text-sm text-slate-600">Belum ada riwayat pengerjaan pada sesi ini.</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <h4 class="font-extrabold text-base text-slate-900 mb-3">📸 Daftar Tanya Soal Sulit (Ketik/Upload Foto)</h4>
+        <div id="studentAskList" class="space-y-3 text-sm text-slate-600"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR PENGERJAAN UJIAN / TRY OUT -->
+  <section id="examRunnerSection" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+    <div id="examHeaderBar" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span id="examModeBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full"></span>
+        <h3 id="examTitleDisplay" class="font-extrabold text-base sm:text-lg text-slate-900 mt-1"></h3>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="focusGuardIndicator" class="hidden text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+          🛡️ Focus Guard: <span id="violationCounterText">0 / 3</span>
+        </div>
+        <button id="btnSimulasiPelanggaran" onclick="triggerViolation('Simulasi keluar layar / pindah tab')" class="hidden text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-3 py-1.5 rounded-xl">
+          ⚠ Uji Keluar Layar
+        </button>
+        <div id="timerBox" class="bg-slate-900 text-amber-400 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base tracking-wider">
+          ⏱ <span id="timerText">15:00</span>
+        </div>
+        <button onclick="finishExam('Selesai Normal')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm shadow">
+          ✓ Selesai
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- AREA SOAL -->
+      <div id="questionCard" class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span id="questionNumberLabel" class="font-extrabold text-[#0B3B8C] text-sm sm:text-base">Soal No. 1</span>
+            <button id="btnRagu" onclick="toggleRagu()" class="hidden text-xs font-extrabold px-3.5 py-1.5 rounded-xl border-2 border-amber-400 text-amber-700 hover:bg-amber-50">
+              ⚑ Tandai Ragu-ragu
+            </button>
+          </div>
+          <div id="questionBodyText" class="math-scroll text-slate-900 leading-relaxed mb-6"></div>
+          <div id="optionsContainer" class="space-y-3"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100">
+          <button onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">
+            ← Sebelumnya
+          </button>
+          <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-[#0B3B8C] hover:bg-blue-900 text-white font-bold text-sm">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI NOMOR SOAL -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm h-fit">
+        <h4 class="font-extrabold text-sm text-slate-900 mb-3">Navigasi Nomor Soal</h4>
+        <div id="questionNavGrid" class="grid grid-cols-5 gap-2"></div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-600 space-y-1">
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sudah dijawab</div>
+          <div id="legendRagu" class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum dijawab</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR HASIL & PEMBAHASAN -->
+  <section id="examResultSection" class="hidden max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-5">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-center">
+      <span id="resultStatusBadge" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full mb-2"></span>
+      <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Hasil Koreksi Otomatis</h3>
+      <div id="resultScoreDisplay" class="text-4xl sm:text-5xl font-extrabold text-[#0B3B8C] my-3">100</div>
+      <p id="resultSummaryText" class="text-xs sm:text-sm text-slate-600 mb-4"></p>
+      <button onclick="backToStudentDashboard()" class="bg-[#0B3B8C] hover:bg-blue-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+        ← Kembali ke Daftar Try Out &amp; Materi
+      </button>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <h4 class="font-extrabold text-base sm:text-lg text-slate-900 mb-4">📖 Kunci Jawaban &amp; Pembahasan Lengkap</h4>
+      <div id="pembahasanContainer" class="space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD TENTOR -->
+  <section id="tutorDashboard" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <div class="bg-amber-400 text-[#0B3B8C] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-extrabold uppercase bg-[#0B3B8C] text-white px-3 py-1 rounded-full">Mode Tentor PRIMA-A</span>
+        <h3 class="text-xl sm:text-2xl font-extrabold mt-2">Panel Penyusunan Soal, Materi &amp; Tanya Soal</h3>
+        <p class="text-xs sm:text-sm font-medium mt-1">Terhubung dengan portal-tentor-soal dan Google Sheets PRIMA-A.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTutorTab('paket')" id="tTabBtnPaket" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0B3B8C] text-white">+ Buat Paket Soal</button>
+        <button onclick="switchTutorTab('materi')" id="tTabBtnMateri" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/80 text-[#0B3B8C]">+ Unggah Materi</button>
+        <button onclick="switchTutorTab('tanya')" id="tTabBtnTanya" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/80 text-[#0B3B8C]">📸 Antrean Tanya Soal</button>
+      </div>
+    </div>
+
+<!-- TENTOR: BUAT PAKET SOAL -->
+    <div id="tutorTabPaket" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 id="pkgFormHeading" class="font-extrabold text-base text-slate-900">Tambah Paket Try Out / Latihan Baru</h4>
+        <button type="button" id="btnCancelEditPkg" onclick="cancelEditTutorPackage_()" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+          Batal Edit
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="newPkgTitle" type="text" placeholder="Judul Paket (mis. Try Out UTBK Penalaran)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+        <select id="newPkgJenjang" class="border rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <option value="SD 1-5">SD Kelas 1–5 (Mode Ceria)</option>
+          <option value="SD 6">SD/MI Kelas 6</option>
+          <option value="SMP">SMP/MTs</option>
+          <option value="SMA">SMA/MA</option>
+          <option value="UTBK-SNBT">UTBK-SNBT</option>
+          <option value="SKD">SKD</option>
+        </select>
+        <select id="newPkgJenis" class="border rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <option value="Try Out">Try Out (Focus Guard Aktif)</option>
+          <option value="Latihan Biasa">Latihan Biasa (Ramah Anak / Longgar)</option>
+        </select>
+      </div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="newPkgMapel" class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+          <input id="newPkgMapel" type="text" placeholder="Mata Pelajaran" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="newPkgDuration" class="block text-xs font-bold text-slate-600 mb-1">Durasi Waktu Pengerjaan (Menit)</label>
+          <input id="newPkgDuration" type="number" min="1" value="15" placeholder="Durasi (menit)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+      </div>
+
+      <!-- TEKS / GAMBAR SOAL -->
+      <div class="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-xs font-bold text-slate-700">Soal (Ketik Teks / Paste Crop <code>Ctrl+V</code> / Unggah Gambar)</label>
+          <label class="cursor-pointer bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+            🖼️ Unggah / Crop Gambar Soal
+            <input id="newQuestionImgInput" type="file" accept="image/*" class="hidden" onchange="previewPkgImage_(event, 'question')" />
+          </label>
+        </div>
+        <textarea id="newQuestionText" rows="2" onpaste="handlePkgPasteImage_(event, 'question')" placeholder="Teks Soal (opsional jika mengunggah gambar, mendukung LaTeX seperti $\frac{1}{2} + \frac{3}{4}$)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white"></textarea>
+        <div id="newQuestionImgPreviewWrap" class="hidden items-center gap-3 bg-white border border-slate-200 p-2 rounded-xl">
+          <img id="newQuestionImgPreview" src="" alt="Pratinjau Gambar Soal" class="max-h-28 rounded-lg border object-contain bg-slate-50" />
+          <span id="newQuestionImgName" class="text-xs text-slate-600 flex-1 truncate"></span>
+          <button type="button" onclick="clearPkgImage_('question')" class="text-xs bg-rose-600 text-white px-2.5 py-1 rounded-lg font-semibold">Hapus</button>
+        </div>
+      </div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="newOptA" type="text" placeholder="Opsi A" class="border rounded-xl px-3.5 py-2 text-sm" />
+        <input id="newOptB" type="text" placeholder="Opsi B" class="border rounded-xl px-3.5 py-2 text-sm" />
+        <input id="newOptC" type="text" placeholder="Opsi C" class="border rounded-xl px-3.5 py-2 text-sm" />
+        <input id="newOptD" type="text" placeholder="Opsi D" class="border rounded-xl px-3.5 py-2 text-sm" />
+        <input id="newOptE" type="text" placeholder="Opsi E (opsional, untuk SMA/UTBK/SKD)" class="sm:col-span-2 border rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+
+      <!-- KUNCI & PEMBAHASAN (TEKS / GAMBAR) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+        <div class="border rounded-xl p-3 bg-slate-50 border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-slate-700">Kunci Jawaban <span class="font-normal text-slate-500">(bisa &gt;1 utk PG Kompleks)</span></div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <label class="inline-flex items-center gap-1 bg-white border rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" name="newCorrectKeys" value="0" checked class="accent-[#0B3B8C]" /> A</label>
+            <label class="inline-flex items-center gap-1 bg-white border rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" name="newCorrectKeys" value="1" class="accent-[#0B3B8C]" /> B</label>
+            <label class="inline-flex items-center gap-1 bg-white border rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" name="newCorrectKeys" value="2" class="accent-[#0B3B8C]" /> C</label>
+            <label class="inline-flex items-center gap-1 bg-white border rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" name="newCorrectKeys" value="3" class="accent-[#0B3B8C]" /> D</label>
+            <label class="inline-flex items-center gap-1 bg-white border rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" name="newCorrectKeys" value="4" class="accent-[#0B3B8C]" /> E</label>
+          </div>
+        </div>
+        <div class="sm:col-span-2 space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">Pembahasan (Teks / Paste Crop / Unggah Gambar)</label>
+            <label class="cursor-pointer bg-blue-100 hover:bg-blue-200 text-[#0B3B8C] border border-blue-300 text-xs font-bold px-3 py-1 rounded-lg transition">
+              🖼️ Unggah Gambar Pembahasan
+              <input id="newExplanationImgInput" type="file" accept="image/*" class="hidden" onchange="previewPkgImage_(event, 'explanation')" />
+            </label>
+          </div>
+          <textarea id="newExplanation" rows="2" onpaste="handlePkgPasteImage_(event, 'explanation')" placeholder="Pembahasan singkat soal (opsional jika melampirkan gambar coretan/crop)..." class="w-full border rounded-xl px-3.5 py-2 text-sm bg-white"></textarea>
+          <div id="newExplanationImgPreviewWrap" class="hidden items-center gap-3 bg-white border border-slate-200 p-2 rounded-xl">
+            <img id="newExplanationImgPreview" src="" alt="Pratinjau Gambar Pembahasan" class="max-h-28 rounded-lg border object-contain bg-slate-50" />
+            <span id="newExplanationImgName" class="text-xs text-slate-600 flex-1 truncate"></span>
+            <button type="button" onclick="clearPkgImage_('explanation')" class="text-xs bg-rose-600 text-white px-2.5 py-1 rounded-lg font-semibold">Hapus</button>
+          </div>
+        </div>
+      </div>
+
+<div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          <label for="newQuestionScore" class="text-xs font-bold text-slate-700 whitespace-nowrap">Skor Soal:</label>
+          <input id="newQuestionScore" type="number" min="1" max="100" value="10" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold text-center bg-white" />
+        </div>
+        <button type="button" onclick="addQuestionToDraft_()" class="bg-amber-400 hover:bg-amber-300 text-[#0B3B8C] font-extrabold px-4 py-2.5 rounded-xl text-sm">
+          + Tambah Butir Soal (Draft: <span id="draftQuestionCount">0</span>)
+        </button>
+        <button id="btnSaveTutorPkg" onclick="saveTutorPackage()" class="bg-[#0B3B8C] hover:bg-blue-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+          Simpan &amp; Publikasikan Paket Soal
+        </button>
+      </div>
+      <div id="draftQuestionsList" class="space-y-1.5 text-xs text-slate-700"></div>
+
+      <!-- DAFTAR PAKET SOAL (EDIT & HAPUS) -->
+      <div class="pt-5 mt-2 border-t border-slate-200 space-y-3">
+        <h4 class="font-extrabold text-sm text-slate-800">Daftar Paket Soal Tersedia (Edit &amp; Hapus)</h4>
+        <div id="tutorPackagesList" class="space-y-2.5 text-sm"></div>
+      </div>
+    </div>
+
+    <!-- TENTOR: UNGGAH MATERI -->
+    <div id="tutorTabMateri" class="hidden bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <h4 class="font-extrabold text-base text-slate-900">Unggah Materi &amp; Rangkuman Belajar</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="matTitle" type="text" placeholder="Judul Materi / Rangkuman" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+        <select id="matJenjang" class="border rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+          <option value="SD 1-5">SD Kelas 1–5</option>
+          <option value="SD 6">SD/MI Kelas 6</option>
+          <option value="SMP">SMP/MTs</option>
+          <option value="SMA">SMA/MA</option>
+          <option value="UTBK-SNBT">UTBK-SNBT</option>
+          <option value="SKD">SKD</option>
+        </select>
+        <input id="matMapel" type="text" placeholder="Mata Pelajaran" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+      </div>
+      <textarea id="matContent" rows="4" placeholder="Tulis ringkasan materi atau tempel tautan file PDF/Google Drive..." class="w-full border rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+      <button onclick="saveTutorMaterial()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+        Publikasikan Materi &amp; Rangkuman
+      </button>
+    </div>
+
+<!-- TENTOR: ANTREAN TANYA SOAL -->
+    <div id="tutorTabTanya" class="hidden bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+      <div>
+        <h4 class="font-extrabold text-base text-slate-900 mb-3">Antrean Tanya Soal Sulit Murid (Aktif)</h4>
+        <div id="tutorAskQueue" class="space-y-4"></div>
+      </div>
+      <div class="pt-4 border-t border-slate-200">
+        <h4 class="font-extrabold text-base text-slate-700 mb-3">Riwayat Soal Terjawab (Tentor &amp; AI — Tidak Bisa Diedit)</h4>
+        <div id="tutorAskHistory" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POP-UP PERINGATAN FOCUS GUARD -->
+  <div id="focusWarningModal" class="hidden fixed inset-0 bg-rose-950/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-rose-600 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="text-4xl mb-2">🚨</div>
+      <h4 class="text-xl font-extrabold text-rose-700">PERINGATAN FOCUS GUARD!</h4>
+      <p id="focusWarningReason" class="text-sm text-slate-700 mt-2 font-medium"></p>
+      <div id="focusWarningCountBadge" class="my-3 inline-block bg-rose-100 text-rose-800 font-extrabold px-4 py-1.5 rounded-full text-sm"></div>
+      <p class="text-xs text-slate-500 mb-4">Jika mencapai 3 kali pelanggaran keluar layar, ujian akan otomatis terkunci dan dikirim.</p>
+      <button onclick="closeFocusWarning()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 rounded-xl text-sm">
+        Kembali ke Layar Ujian
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN KONEKSI GOOGLE SHEETS -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h4 class="font-extrabold text-base text-slate-900">⚙ Koneksi Google Apps Script (`Kode.gs`)</h4>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">Tempel URL Web App Apps Script (Sinkronisasi Data PRIMA-A) atau path/URL Logo PRIMA-A (bawaan otomatis memuat <code>logo-prima-a.jpg</code> dari folder yang sama).</p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-xl px-3.5 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Path / URL Logo PRIMA-A</label>
+        <input id="logoUrlInput" type="text" value="logo-prima-a.jpg" placeholder="logo-prima-a.jpg atau https://..." class="w-full border rounded-xl px-3.5 py-2 text-xs" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100">Batal</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0B3B8C] text-white">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-center text-xs py-4 px-4 mt-8">
+    &copy; 2026 Lembaga Bimbingan Belajar PRIMA-A • Terintegrasi dengan Sistem Akademik &amp; Portal Tentor PRIMA-A
+  </footer>
+
+  <script>
+    // JAM & TANGGAL REALTIME POJOK KANAN ATAS
+    function updateRealtimeClock() {
+      const now = new Date();
+      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const hari = hariList[now.getDay()];
+      const tgl = now.getDate();
+      const bulan = bulanList[now.getMonth()];
+      const tahun = now.getFullYear();
+      const jam = String(now.getHours()).padStart(2, '0');
+      const menit = String(now.getMinutes()).padStart(2, '0');
+      const detik = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('realtimeClockBox');
+      if (el) {
+        el.textContent = `${hari}, ${tgl} ${bulan} ${tahun} • ${jam}.${menit}.${detik}`;
+      }
+    }
+    updateRealtimeClock();
+    setInterval(updateRealtimeClock, 1000);
+
+    // MUAT PENGATURAN TERSIMPAN SAAT HALAMAN DIBUKA
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedLogo = localStorage.getItem('prima_a_logo_url');
+      if (savedLogo) {
+        document.getElementById('logoUrlInput').value = savedLogo;
+        document.getElementById('logoContainer').innerHTML = `<img src="${savedLogo}" alt="Logo PRIMA-A" class="w-full h-full object-contain" />`;
+      }
+      const savedGas = localStorage.getItem('prima_a_gas_url');
+      if (savedGas) document.getElementById('gasUrlInput').value = savedGas;
+    });
+
+// DATA PENGGUNA (DISINKRONKAN DARI SISTEM ADMIN PRIMA-A)
+const USERS_DB = {};
+
+    const PACKAGES_DB = [
+      {
+        id: 'PKG-SD-01',
+        title: 'Latihan Ceria Matematika & Logika Dasar',
+        jenjang: 'SD 1-5',
+        jenis: 'Latihan Biasa',
+        mapel: 'Matematika SD',
+        duration: 15,
+        focusGuard: false,
+        questions: [
+          {
+            q: 'Ibu membeli 3 kantong jeruk. Setiap kantong berisi 6 buah jeruk. Berapa jumlah seluruh jeruk Ibu?',
+            options: ['12 buah', '15 buah', '18 buah', '21 buah'],
+            answer: 2,
+            explanation: '3 kantong × 6 jeruk = 18 buah jeruk.'
+          },
+          {
+            q: 'Bangun datar yang memiliki 3 sisi dan 3 titik sudut disebut ...',
+            options: ['Persegi', 'Segitiga', 'Lingkaran', 'Persegi panjang'],
+            answer: 1,
+            explanation: 'Segitiga memiliki tepat 3 sisi dan 3 titik sudut.'
+          }
+        ]
+      },
+      {
+        id: 'PKG-SNBT-01',
+        title: 'Simulasi Try Out UTBK-SNBT — Penalaran Kuantitatif',
+        jenjang: 'UTBK-SNBT',
+        jenis: 'Try Out',
+        mapel: 'Penalaran Kuantitatif',
+        duration: 10,
+        focusGuard: true,
+        questions: [
+          {
+            q: 'Jika $2x + 3y = 19$ dan $x - y = 2$, maka nilai dari $x^2 - y^2$ adalah ...',
+            options: ['12', '16', '20', '24'],
+            answer: 1,
+            explanation: 'Dari $x - y = 2 \Rightarrow x = y + 2$. Substitusi ke $2(y+2) + 3y = 19 \Rightarrow 5y = 15 \Rightarrow y = 3, x = 5$. Maka $x^2 - y^2 = 25 - 9 = 16$.'
+          },
+          {
+            q: 'Nilai dari $\lim_{x \to 2} \frac{x^2 - 4}{x - 2}$ adalah ...',
+            options: ['0', '2', '4', '8'],
+            answer: 2,
+            explanation: 'Faktorkan pembilang: $\frac{(x-2)(x+2)}{x-2} = x + 2$. Untuk $x \to 2$, nilainya adalah $2 + 2 = 4$.'
+          }
+        ]
+      }
+    ];
+
+    const MATERIALS_DB = [
+      { id: 'MAT-01', title: 'Rangkuman Perkalian & Pembagian Ceria', jenjang: 'SD 1-5', mapel: 'Matematika', content: 'Perkalian adalah penjumlahan berulang. Contoh: 4 × 3 = 3 + 3 + 3 + 3 = 12.' },
+      { id: 'MAT-02', title: 'Ringkasan Cepat Aljabar & Limit UTBK-SNBT', jenjang: 'UTBK-SNBT', mapel: 'Penalaran Kuantitatif', content: 'Identitas penting: $a^2 - b^2 = (a-b)(a+b)$. Gunakan pemfaktoran cepat untuk limit bentuk $\frac{0}{0}$.' }
+    ];
+
+    const ASK_QUEUE_DB = [
+      {
+        id: 'ASK-101',
+        student: 'Ananda Dhafia',
+        jenjang: 'UTBK-SNBT',
+        mapel: 'Matematika',
+        question: 'Bagaimana cara cepat menentukan akar persamaan $x^2 - 5x + 6 = 0$?',
+        photo: '',
+        reply: 'Cari dua bilangan yang jika dikali hasilnya 6 dan jika dijumlah hasilnya -5, yaitu -2 dan -3. Sehingga $(x-2)(x-3)=0 \Rightarrow x=2$ atau $x=3$.'
+      }
+    ];
+
+    let currentUser = null;
+    let activeExam = null;
+    let currentQIndex = 0;
+    let userAnswers = [];
+    let raguFlags = [];
+    let violations = 0;
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let askPhotoDataUrl = '';
+    const examHistory = [];
+
+let replyPhotoMap = {}; // kunci: item.id
+    let replyDraftMap = {}; // kunci: item.id
+    let isSubmittingReply = false;
+
+    function cacheReplyDraft_(id, textVal) {
+      if (!id) return;
+      replyDraftMap[String(id)] = textVal;
+    }
+
+    function hasActiveReplyTyping_() {
+      const active = document.activeElement;
+      return Boolean(active && active.id && active.id.startsWith('replyInput-'));
+    }
+async function previewReplyPhoto(event, idx, sid) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const key = String(sid || ASK_QUEUE_DB[idx]?.id || idx);
+      if (!file.type.startsWith('image/')) {
+        alert('Pilih file gambar (JPG, PNG, atau WEBP).');
+        clearReplyPhoto(idx, key);
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert('Ukuran foto terlalu besar (maks 10 MB).');
+        clearReplyPhoto(idx, key);
+        return;
+      }
+
+      const wrapEl = document.getElementById('replyPhotoPreviewWrap-' + idx);
+      const imgEl = document.getElementById('replyPhotoPreview-' + idx);
+      const nameEl = document.getElementById('replyPhotoName-' + idx);
+      if (nameEl) nameEl.textContent = 'Mengompres foto coretan...';
+      if (wrapEl) wrapEl.classList.remove('hidden');
+      if (wrapEl) wrapEl.classList.add('flex');
+
+      try {
+        const compressed = await compressImageDataUrl_(file, 1280, 0.75);
+        replyPhotoMap[key] = compressed;
+        const approxKb = Math.round((compressed.length * 3) / 4 / 1024);
+        if (imgEl) imgEl.src = compressed;
+        if (nameEl) nameEl.textContent = `${file.name} (~${approxKb} KB)`;
+      } catch (err) {
+        clearReplyPhoto(idx, key);
+        alert('Foto coretan gagal diproses. Silakan coba ulang.');
+      }
+    }
+
+    function clearReplyPhoto(idx, sid) {
+      const key = String(sid || ASK_QUEUE_DB[idx]?.id || idx);
+      delete replyPhotoMap[key];
+      const inputEl = document.getElementById('replyPhotoInput-' + idx);
+      if (inputEl) inputEl.value = '';
+      const wrapEl = document.getElementById('replyPhotoPreviewWrap-' + idx);
+      if (wrapEl) {
+        wrapEl.classList.add('hidden');
+        wrapEl.classList.remove('flex');
+      }
+    }
+
+function updateTutorPointBadge_() {
+      const el = document.getElementById('tutorPointBadge');
+      if (!el || !currentUser || currentUser.role !== 'tentor') return;
+      const myName = String(currentUser.name || '').trim().toLowerCase();
+      const curYear = new Date().getFullYear();
+
+      const totalPoin = ASK_QUEUE_DB.filter(item => {
+        const by = String(item.answeredBy || '').trim().toLowerCase();
+        const hasReply = Boolean(item.reply && String(item.reply).trim());
+        const isAi = /ai/i.test(by);
+        const yr = item.createdAt ? new Date(Number(item.createdAt)).getFullYear() : curYear;
+        return hasReply && !isAi && by === myName && yr === curYear;
+      }).length;
+
+      el.textContent = `⭐ Poin ${curYear}: ${totalPoin}`;
+      el.classList.remove('hidden');
+    }
+
+    function renderStudentMyAnswers_() {
+      const wrap = document.getElementById('studentMyAnswersList');
+      if (!wrap || !currentUser || currentUser.role !== 'murid') return;
+
+      const myName = String(currentUser.name || '').trim().toLowerCase();
+      const myToken = String(currentUser.token || '').trim().toUpperCase();
+      const myId = String(currentUser.id_murid || '').trim();
+
+      const mine = ASK_QUEUE_DB.filter(item => {
+        const matchId = myId && item.studentId && String(item.studentId) === myId;
+        const matchToken = myToken && item.studentToken && String(item.studentToken).toUpperCase() === myToken;
+        const matchName = myName && String(item.student || '').trim().toLowerCase() === myName;
+        return matchId || matchToken || matchName;
+      });
+
+      if (!mine.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-500">Belum ada pertanyaan atas akun Anda.</p>';
+        return;
+      }
+
+      wrap.innerHTML = mine.map(item => {
+        const hasReply = Boolean(item.reply && String(item.reply).trim());
+        const isAi = /AI/i.test(String(item.answeredBy || ''));
+        const badgeText = !hasReply
+          ? '⏳ Menunggu Tentor'
+          : (isAi ? '🤖 Dijawab AI' : `✓ Dibahas Tentor${item.answeredBy ? ' • ' + item.answeredBy : ''}`);
+        const badgeCls = !hasReply
+          ? 'bg-amber-100 text-amber-900'
+          : (isAi ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-emerald-900');
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-700">${item.jenjang} • ${item.mapel}</span>
+              <span class="font-extrabold px-2.5 py-0.5 rounded-full ${badgeCls}">${badgeText}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-900 math-scroll">${item.question}</p>
+            ${item.photo ? `<img src="${item.photo}" alt="Foto soal saya" class="max-h-44 rounded-lg border bg-white" />` : ''}
+            ${hasReply ? `<div class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 math-scroll"><strong>Pembahasan:</strong> ${item.reply}</div>` : ''}
+            ${item.replyPhoto ? `<img src="${item.replyPhoto}" alt="Foto coretan pembahasan" class="mt-2 max-h-72 rounded-lg border object-contain bg-white" />` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function scrollToGate() {
+      document.getElementById('gateSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function quickLogin(role, token) {
+      if (role === 'murid') document.getElementById('studentTokenInput').value = token;
+      else document.getElementById('tutorTokenInput').value = token;
+      loginWithToken(role);
+    }
+
+function toggleTokenVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input) return;
+
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+
+      if (btn) {
+        btn.innerHTML = isHidden
+          ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+             </svg>`
+          : `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+             </svg>`;
+      }
+    }
+
+    function loginWithToken(role) {
+      const raw = role === 'murid'
+        ? document.getElementById('studentTokenInput').value.trim().toUpperCase()
+        : document.getElementById('tutorTokenInput').value.trim().toUpperCase();
+      const alertBox = document.getElementById('gateAlert');
+      alertBox.classList.add('hidden');
+
+      const user = USERS_DB[raw];
+      if (!user || user.role !== role) {
+        alertBox.textContent = 'Token tidak dikenali. Pastikan token sesuai dengan data PRIMA-A.';
+        alertBox.className = 'mt-5 p-4 rounded-xl text-sm font-semibold bg-rose-100 text-rose-800 border border-rose-300';
+        return;
+      }
+      if (user.status !== 'AKTIF') {
+        alertBox.textContent = 'Token belum aktif karena status pembayaran SPP/paket belum lunas. Silakan hubungi admin PRIMA-A.';
+        alertBox.className = 'mt-5 p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+        return;
+      }
+
+      currentUser = { token: raw, ...user };
+      document.getElementById('gateSection').classList.add('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+      const badge = document.getElementById('userBadge');
+      badge.textContent = `${user.name} (${user.role === 'murid' ? user.kelas : 'Tentor'})`;
+      badge.classList.remove('hidden');
+
+      // Buka fitur Tanya Soal Sulit (Ketik/Upload Foto)
+      document.getElementById('askLockStatus').textContent = '🔓 Terbuka (Token PRIMA-A Aktif)';
+      document.getElementById('askLockStatus').className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500 text-white';
+      document.getElementById('askLockedOverlay').classList.add('hidden');
+      document.getElementById('askUnlockedForm').classList.remove('hidden');
+if (role === 'tentor') {
+  const askBox = document.getElementById('askUnlockedForm')?.closest('.bg-white\\/10');
+  if (askBox) askBox.classList.add('hidden');
+  document.getElementById('askUnlockedForm')?.classList.add('hidden');
+  document.getElementById('askLockedOverlay')?.classList.add('hidden');
+}
+
+      if (role === 'murid') renderStudentDashboard();
+      else renderTutorDashboard();
+    }
+
+    function logoutUser() {
+      stopExamGuards();
+      currentUser = null;
+      activeExam = null;
+      document.getElementById('studentDashboard').classList.add('hidden');
+      document.getElementById('tutorDashboard').classList.add('hidden');
+      document.getElementById('examRunnerSection').classList.add('hidden');
+      document.getElementById('examResultSection').classList.add('hidden');
+      document.getElementById('heroSection').classList.remove('hidden');
+      document.getElementById('gateSection').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.add('hidden');
+      document.getElementById('userBadge').classList.add('hidden');
+document.getElementById('tutorPointBadge')?.classList.add('hidden');
+      document.getElementById('askLockStatus').textContent = '🔒 Terkunci (Khusus Token PRIMA-A)';
+      document.getElementById('askLockStatus').className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/90 text-white';
+      document.getElementById('askLockedOverlay').classList.remove('hidden');
+      document.getElementById('askUnlockedForm').classList.add('hidden');
+const askBox = document.getElementById('askUnlockedForm')?.closest('.bg-white\\/10');
+if (askBox) askBox.classList.remove('hidden');
+    }
+
+    function renderStudentDashboard() {
+      document.getElementById('studentDashboard').classList.remove('hidden');
+      const isKid = currentUser.jenjang === 'SD 1-5';
+      const welcomeCard = document.getElementById('studentWelcomeCard');
+      welcomeCard.className = isKid
+        ? 'rounded-2xl p-5 sm:p-6 text-slate-900 shadow-sm flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-200'
+        : 'rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-wrap items-center justify-between gap-4 bg-[#0B3B8C]';
+
+      document.getElementById('studentLevelPill').textContent = currentUser.kelas;
+      document.getElementById('studentGreeting').textContent = `Halo, ${currentUser.name}!`;
+      document.getElementById('studentModeDesc').textContent = isKid
+        ? 'Tampilan Mode Ceria SD (Kelas 1–5): tombol besar, huruf jelas, dan latihan nyaman tanpa tekanan.'
+        : 'Tampilan Mode Simulasi Ujian (Kelas 6 SD–12 SMA/UTBK-SNBT/SKD): dilengkapi timer, ragu-ragu, rumus presisi & Focus Guard.';
+
+      const pkgs = PACKAGES_DB.filter(p => p.jenjang === currentUser.jenjang || currentUser.jenjang === 'UTBK-SNBT');
+      const ujianContainer = document.getElementById('studentTabUjian');
+      ujianContainer.innerHTML = pkgs.map(pkg => `
+        <div class="bg-white border-2 ${pkg.jenjang === 'SD 1-5' ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${pkg.focusGuard ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${pkg.jenis} ${pkg.focusGuard ? '• Focus Guard' : '• Mode Ramah'}
+              </span>
+              <span class="text-xs font-bold text-slate-500">⏱ ${pkg.duration} Menit • ${pkg.questions.length} Soal</span>
+            </div>
+            <h4 class="font-extrabold text-base sm:text-lg text-slate-900">${pkg.title}</h4>
+            <p class="text-xs text-slate-500 mt-1">Mapel: ${pkg.mapel} • Jenjang: ${pkg.jenjang}</p>
+          </div>
+          <button onclick="startExam('${pkg.id}')" class="mt-4 w-full ${pkg.jenjang === 'SD 1-5' ? 'bg-amber-400 hover:bg-amber-300 text-slate-900 text-base py-3.5' : 'bg-[#0B3B8C] hover:bg-blue-900 text-white text-sm py-3'} font-extrabold rounded-xl shadow transition">
+            Mulai ${pkg.jenis} →
+          </button>
+        </div>
+      `).join('');
+
+      const mats = MATERIALS_DB.filter(m => m.jenjang === currentUser.jenjang || currentUser.jenjang === 'UTBK-SNBT');
+      document.getElementById('studentTabMateri').innerHTML = mats.map(m => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <span class="text-xs font-bold bg-blue-100 text-[#0B3B8C] px-2.5 py-1 rounded-full">${m.mapel} • ${m.jenjang}</span>
+          <h4 class="font-extrabold text-base text-slate-900 mt-2">${m.title}</h4>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed math-scroll">${m.content}</p>
+        </div>
+      `).join('');
+
+      renderAskLists();
+      renderMath();
+    }
+
+    function switchStudentTab(tab) {
+      ['ujian', 'materi', 'riwayat'].forEach(t => {
+        document.getElementById('studentTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function startExam(pkgId) {
+      activeExam = PACKAGES_DB.find(p => p.id === pkgId);
+      if (!activeExam) return;
+      currentQIndex = 0;
+      userAnswers = new Array(activeExam.questions.length).fill(null);
+      raguFlags = new Array(activeExam.questions.length).fill(false);
+      violations = 0;
+      remainingSeconds = activeExam.duration * 60;
+
+      document.getElementById('heroSection').classList.add('hidden');
+      document.getElementById('studentDashboard').classList.add('hidden');
+      document.getElementById('examResultSection').classList.add('hidden');
+      document.getElementById('examRunnerSection').classList.remove('hidden');
+
+      const isKid = activeExam.jenjang === 'SD 1-5';
+      document.getElementById('examTitleDisplay').textContent = activeExam.title;
+      document.getElementById('examModeBadge').textContent = isKid ? '🌟 Mode Ramah SD (Kelas 1–5)' : '🎯 Simulasi CAT / UTBK';
+      document.getElementById('examModeBadge').className = isKid
+        ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-200 text-amber-950'
+        : 'text-xs font-extrabold px-3 py-1 rounded-full bg-blue-100 text-[#0B3B8C]';
+
+      document.getElementById('btnRagu').classList.toggle('hidden', isKid);
+      document.getElementById('legendRagu').classList.toggle('hidden', isKid);
+      document.getElementById('focusGuardIndicator').classList.toggle('hidden', !activeExam.focusGuard);
+      document.getElementById('btnSimulasiPelanggaran').classList.toggle('hidden', !activeExam.focusGuard);
+      document.getElementById('violationCounterText').textContent = '0 / 3';
+
+      if (activeExam.focusGuard) {
+        document.getElementById('questionCard').classList.add('no-select');
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        document.addEventListener('visibilitychange', handleVisibilityViolation);
+        window.addEventListener('blur', handleBlurViolation);
+        document.addEventListener('contextmenu', blockContextMenu);
+      }
+
+      clearInterval(timerInterval);
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerText();
+        if (remainingSeconds <= 0) finishExam('Waktu Habis');
+      }, 1000);
+
+      renderQuestion();
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('timerText').textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const qObj = activeExam.questions[currentQIndex];
+      const isKid = activeExam.jenjang === 'SD 1-5';
+      document.getElementById('questionNumberLabel').textContent = `Soal No. ${currentQIndex + 1} dari ${activeExam.questions.length}`;
+      const qBody = document.getElementById('questionBodyText');
+      qBody.className = isKid
+        ? 'math-scroll text-slate-900 text-lg sm:text-xl font-bold leading-relaxed mb-6'
+        : 'math-scroll text-slate-900 text-sm sm:text-base leading-relaxed mb-6';
+qBody.innerHTML = `${qObj.q || ''}${qObj.qImage ? `<img src="${qObj.qImage}" alt="Gambar Soal" class="mt-3 max-h-80 rounded-xl border border-slate-200 object-contain bg-white" />` : ''}`;
+
+const isComplexPG = Boolean(
+        qObj.isMultiple ||
+        (Array.isArray(qObj.answers) && qObj.answers.length > 1) ||
+        /lebih dari satu|lebih dari 1|pilih semua|jawaban benar lebih/i.test(String(qObj.q || ''))
+      );
+      const curAns = userAnswers[currentQIndex];
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      document.getElementById('optionsContainer').innerHTML = qObj.options.map((opt, idx) => {
+        const selected = isComplexPG
+          ? (Array.isArray(curAns) && curAns.includes(idx))
+          : (curAns === idx);
+        const prefixBadge = isComplexPG
+          ? `<input type="checkbox" ${selected ? 'checked' : ''} tabindex="-1" class="w-4 h-4 accent-[#0B3B8C] pointer-events-none shrink-0" />
+             <span class="${isKid ? 'w-9 h-9 text-base' : 'w-7 h-7 text-xs'} rounded-lg flex items-center justify-center font-extrabold shrink-0 ${selected ? 'bg-[#0B3B8C] text-white' : 'bg-slate-100 text-slate-700'}">${letters[idx]}</span>`
+          : `<span class="${isKid ? 'w-10 h-10 text-base' : 'w-8 h-8 text-xs'} rounded-xl flex items-center justify-center font-extrabold shrink-0 ${selected ? 'bg-[#0B3B8C] text-white' : 'bg-slate-100 text-slate-700'}">${letters[idx]}</span>`;
+
+        return `
+          <button type="button" onclick="selectOption(${idx})" class="w-full text-left flex items-center gap-3 rounded-2xl border-2 transition ${isKid ? 'p-4 text-base sm:text-lg font-bold' : 'p-3.5 text-sm'} ${selected ? 'border-[#0B3B8C] bg-blue-50 text-[#0B3B8C] font-bold' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+            ${prefixBadge}
+            <span class="math-scroll">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('questionNavGrid').innerHTML = activeExam.questions.map((_, i) => {
+        let cls = 'bg-slate-100 text-slate-700';
+        if (raguFlags[i]) cls = 'bg-amber-400 text-slate-900';
+        else if (userAnswers[i] !== null) cls = 'bg-emerald-500 text-white';
+        if (i === currentQIndex) cls += ' ring-2 ring-[#0B3B8C]';
+        return `<button onclick="goToQuestion(${i})" class="${isKid ? 'h-12 text-base' : 'h-10 text-xs'} rounded-xl font-extrabold ${cls}">${i + 1}</button>`;
+      }).join('');
+
+      renderMath();
+    }
+
+function selectOption(idx) {
+      const qObj = activeExam?.questions?.[currentQIndex];
+      const isMulti = Boolean(
+        qObj?.isMultiple ||
+        (Array.isArray(qObj?.answers) && qObj.answers.length > 1) ||
+        /lebih dari satu|lebih dari 1|pilih semua|jawaban benar lebih/i.test(String(qObj?.q || ''))
+      );
+      if (isMulti) {
+        const cur = Array.isArray(userAnswers[currentQIndex]) ? [...userAnswers[currentQIndex]] : [];
+        const pos = cur.indexOf(idx);
+        if (pos === -1) cur.push(idx); else cur.splice(pos, 1);
+        userAnswers[currentQIndex] = cur.sort((a, b) => a - b);
+      } else {
+        userAnswers[currentQIndex] = idx;
+      }
+      renderQuestion();
+    }
+
+    function toggleRagu() {
+      raguFlags[currentQIndex] = !raguFlags[currentQIndex];
+      renderQuestion();
+    }
+    function prevQuestion() {
+      if (currentQIndex > 0) { currentQIndex--; renderQuestion(); }
+    }
+    function nextQuestion() {
+      if (currentQIndex < activeExam.questions.length - 1) { currentQIndex++; renderQuestion(); }
+    }
+    function goToQuestion(i) {
+      currentQIndex = i;
+      renderQuestion();
+    }
+
+    function handleVisibilityViolation() {
+      if (document.hidden && activeExam && activeExam.focusGuard) {
+        triggerViolation('Terdeteksi berpindah tab atau meminimalkan layar ujian.');
+      }
+    }
+    function handleBlurViolation() {
+      if (activeExam && activeExam.focusGuard) {
+        triggerViolation('Terdeteksi keluar dari fokus layar ujian.');
+      }
+    }
+    function blockContextMenu(e) { e.preventDefault(); }
+
+    function playWarningBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function triggerViolation(reason) {
+      if (!activeExam || !activeExam.focusGuard) return;
+      violations++;
+      document.getElementById('violationCounterText').textContent = `${violations} / 3`;
+      playWarningBeep();
+
+      if (violations >= 3) {
+        document.getElementById('focusWarningModal').classList.add('hidden');
+        finishExam('Selesai Otomatis (Terdeteksi 3x Keluar Layar)');
+        return;
+      }
+      document.getElementById('focusWarningReason').textContent = reason;
+      document.getElementById('focusWarningCountBadge').textContent = `Pelanggaran ${violations} dari 3`;
+      document.getElementById('focusWarningModal').classList.remove('hidden');
+    }
+
+    function closeFocusWarning() {
+      document.getElementById('focusWarningModal').classList.add('hidden');
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function stopExamGuards() {
+      clearInterval(timerInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityViolation);
+      window.removeEventListener('blur', handleBlurViolation);
+      document.removeEventListener('contextmenu', blockContextMenu);
+      document.getElementById('questionCard').classList.remove('no-select');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function finishExam(statusAkhir) {
+      stopExamGuards();
+let correctCount = 0;
+    let earnedScore = 0;
+    let maxScore = 0;
+    activeExam.questions.forEach((q, idx) => {
+      const qScore = Math.max(1, Number(q.score ?? 10));
+      maxScore += qScore;
+const keys = Array.isArray(q.answers) ? q.answers.map(Number).sort((a, b) => a - b) : [Number(q.answer)];
+      const userArr = Array.isArray(userAnswers[idx])
+        ? userAnswers[idx].map(Number).sort((a, b) => a - b)
+        : (userAnswers[idx] !== null && userAnswers[idx] !== undefined ? [Number(userAnswers[idx])] : []);
+      if (keys.length === userArr.length && keys.every((v, i) => v === userArr[i])) {
+        correctCount++;
+        earnedScore += qScore;
+      }
+    });
+    const score = earnedScore;
+    examHistory.unshift({ title: activeExam.title, score: earnedScore, maxScore, status: statusAkhir, correct: correctCount, total: activeExam.questions.length });
+
+      document.getElementById('examRunnerSection').classList.add('hidden');
+      document.getElementById('heroSection').classList.remove('hidden');
+      document.getElementById('examResultSection').classList.remove('hidden');
+
+      const badge = document.getElementById('resultStatusBadge');
+      badge.textContent = statusAkhir;
+      badge.className = statusAkhir.includes('3x')
+        ? 'inline-block text-xs font-extrabold px-3 py-1 rounded-full mb-2 bg-rose-100 text-rose-800'
+        : 'inline-block text-xs font-extrabold px-3 py-1 rounded-full mb-2 bg-emerald-100 text-emerald-800';
+
+      document.getElementById('resultScoreDisplay').textContent = score;
+document.getElementById('resultSummaryText').textContent = `Benar ${correctCount} dari ${activeExam.questions.length} soal • Skor Total: ${earnedScore} / ${maxScore} • Pelanggaran Focus Guard: ${violations}x`;
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      document.getElementById('pembahasanContainer').innerHTML = activeExam.questions.map((q, idx) => {
+        const uAns = userAnswers[idx];
+        const isCorrect = uAns === q.answer;
+        return `
+          <div class="p-4 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+              <span>Soal No. ${idx + 1}</span>
+              <span class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${isCorrect ? '✓ Benar' : '✕ Kurang Tepat'}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-900 mb-2 math-scroll">${q.q}</p>
+            <p class="text-xs text-slate-700">Jawabanmu: <strong>${uAns !== null ? letters[uAns] + '. ' + q.options[uAns] : 'Tidak dijawab'}</strong> | Kunci: <strong class="text-emerald-700">${letters[q.answer]}. ${q.options[q.answer]}</strong></p>
+            <div class="mt-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 math-scroll">
+<strong>Pembahasan:</strong> ${q.explanation}${q.explanationImage ? `<img src="${q.explanationImage}" alt="Gambar Pembahasan" class="mt-2 max-h-72 rounded-lg border border-slate-200 object-contain bg-white" />` : ''}            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('studentHistoryList').innerHTML = examHistory.map(h => `
+        <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-900">${h.title}</p>
+            <p class="text-xs text-slate-500">Status: ${h.status}</p>
+          </div>
+          <span class="font-extrabold text-base text-[#0B3B8C]">Nilai: ${h.score}</span>
+        </div>
+      `).join('');
+
+      activeExam = null;
+      renderMath();
+    }
+
+    function backToStudentDashboard() {
+      document.getElementById('examResultSection').classList.add('hidden');
+      renderStudentDashboard();
+    }
+
+    // TANYA SOAL SULIT (KETIK / UPLOAD FOTO)
+// URL Web App Apps Script (samakan dengan deployment Kode.gs yang aktif)
+    const PORTAL_SOAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbyGVLANzFTDn3lsjNE_65RRqrqZ93MMXlCzYFuPkptBX84qs-geteZdozYN_dP3sg/exec';
+
+    function compressImageDataUrl_(file, maxSide = 1280, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file foto'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewAskPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Pilih file gambar (JPG, PNG, atau WEBP).');
+        clearAskPhoto();
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert('Ukuran foto awal melebihi 10 MB. Coba ambil ulang dengan resolusi lebih ringan.');
+        clearAskPhoto();
+        return;
+      }
+
+      const nameEl = document.getElementById('askPhotoName');
+      const wrapEl = document.getElementById('askPhotoPreviewWrap');
+      if (nameEl) nameEl.textContent = 'Mengompres foto soal...';
+      if (wrapEl) wrapEl.classList.remove('hidden');
+
+      try {
+        askPhotoDataUrl = await compressImageDataUrl_(file, 1280, 0.75);
+        const approxKb = Math.round((askPhotoDataUrl.length * 3) / 4 / 1024);
+        document.getElementById('askPhotoPreview').src = askPhotoDataUrl;
+        if (nameEl) nameEl.textContent = `${file.name} (~${approxKb} KB)`;
+      } catch (err) {
+        clearAskPhoto();
+        alert('Foto gagal diproses. Silakan coba foto ulang.');
+      }
+    }
+    
+function clearAskPhoto() {
+      askPhotoDataUrl = '';
+      document.getElementById('askPhotoInput').value = '';
+      document.getElementById('askPhotoPreviewWrap').classList.add('hidden');
+    }
+
+function submitAskQuestion() {
+      const qText = document.getElementById('askQuestionText').value.trim();
+      const mapel = document.getElementById('askMapel').value.trim() || 'Umum';
+      const jenjang = document.getElementById('askJenjang').value;
+      if (!qText && !askPhotoDataUrl) {
+        alert('Silakan ketik soal sulit atau unggah foto soal terlebih dahulu.');
+        return;
+      }
+      ASK_QUEUE_DB.unshift({
+        id: 'ASK-' + Date.now(),
+        student: currentUser.name,
+        jenjang,
+        mapel,
+        question: qText || '(Pertanyaan berupa foto soal terlampir)',
+        photo: askPhotoDataUrl,
+        reply: '',
+        answeredBy: '',
+        createdAt: Date.now()
+      });
+      saveSharedAskQueue_(); // <-- TAMBAHKAN BARIS INI
+      document.getElementById('askQuestionText').value = '';
+      clearAskPhoto();
+      renderAskLists();
+      alert('Pertanyaan soal berhasil dikirim ke daftar Tanya Soal PRIMA-A!');
+    }
+
+function renderAskLists() {
+      const studentList = document.getElementById('studentAskList');
+      if (studentList) {
+        studentList.innerHTML = ASK_QUEUE_DB.map(item => {
+          const isAi = /AI/i.test(String(item.answeredBy || ''));
+          const labelStatus = item.reply
+            ? (isAi ? `🤖 Sudah Dijawab oleh AI` : `✓ Sudah Dibahas${item.answeredBy ? ' oleh ' + item.answeredBy : ''}`)
+            : '⏳ Menunggu Pembahasan Tentor';
+          const labelPembahasan = isAi
+            ? `Pembahasan ${item.answeredBy || 'AI'}:`
+            : `Pembahasan Tentor${item.answeredBy ? ' (' + item.answeredBy + ')' : ''}:`;
+
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-500">
+                <span>${item.jenjang} • ${item.mapel}</span>
+                <span class="${item.reply ? (isAi ? 'text-amber-700' : 'text-emerald-700') : 'text-slate-600'}">${labelStatus}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-900 math-scroll">${item.question}</p>
+              ${item.photo ? `<img src="${item.photo}" class="max-h-40 rounded-lg border" alt="Foto Soal" />` : ''}
+              ${item.reply ? `<div class="p-3 rounded-lg ${isAi ? 'bg-amber-50 border border-amber-200' : 'bg-emerald-50 border border-emerald-200'} text-xs text-slate-800 math-scroll"><strong>${labelPembahasan}</strong> ${item.reply}</div>` : ''}
+              ${item.replyPhoto ? `<img src="${item.replyPhoto}" alt="Foto pembahasan tentor" class="mt-2 max-h-72 rounded-lg border object-contain" />` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tutorQueue = document.getElementById('tutorAskQueue');
+      if (tutorQueue) {
+const pendingItems = ASK_QUEUE_DB
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => !item.reply || String(item.reply).trim() === '');
+
+        if (!hasActiveReplyTyping_() || window.__forceQueueRender) {
+          window.__forceQueueRender = false;
+          tutorQueue.innerHTML = pendingItems.length
+            ? pendingItems.map(({ item, idx }) => {
+                const sid = String(item.id);
+                const draftText = replyDraftMap[sid] || '';
+                const draftPhoto = replyPhotoMap[sid] || '';
+                return `
+                  <div class="p-4 rounded-xl border border-slate-200 space-y-2">
+                    <div class="text-xs font-bold text-[#0B3B8C]">${item.student} • ${item.jenjang} (${item.mapel})</div>
+                    <p class="text-sm font-semibold text-slate-900 math-scroll">${item.question}</p>
+                    ${item.photo ? `<img src="${item.photo}" class="max-h-48 rounded-lg border" alt="Foto Soal Murid" />` : ''}
+                    <textarea id="replyInput-${idx}" rows="2" oninput="cacheReplyDraft_('${sid}', this.value)" placeholder="Tulis kunci jawaban & pembahasan (opsional jika melampirkan foto coretan)..." class="w-full border rounded-xl px-3 py-2 text-xs">${draftText}</textarea>
+                    <div id="replyPhotoPreviewWrap-${idx}" class="${draftPhoto ? 'flex' : 'hidden'} items-center gap-3 bg-slate-50 border border-slate-200 p-2 rounded-xl">
+                      <img id="replyPhotoPreview-${idx}" src="${draftPhoto}" class="h-16 w-16 object-cover rounded-lg border" alt="Pratinjau Jawaban" />
+                      <span id="replyPhotoName-${idx}" class="text-xs text-slate-600 flex-1 truncate">${draftPhoto ? 'Foto coretan siap dikirim' : ''}</span>
+                      <button type="button" onclick="clearReplyPhoto(${idx}, '${sid}')" class="text-xs bg-rose-600 text-white px-2.5 py-1 rounded-lg font-semibold">Hapus</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <label class="cursor-pointer bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+                        📷 Unggah Foto Coretan
+                        <input id="replyPhotoInput-${idx}" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewReplyPhoto(event, ${idx}, '${sid}')" />
+                      </label>
+                      <button onclick="saveTutorReply(${idx}, '${sid}')" class="bg-[#0B3B8C] hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg">Kirim Pembahasan</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+: '<p class="text-xs text-slate-500 bg-slate-50 border rounded-xl p-3">Semua pertanyaan murid sudah dibahas.</p>';
+        }
+      }
+
+      const tutorHistory = document.getElementById('tutorAskHistory');
+      if (tutorHistory) {
+        const doneItems = ASK_QUEUE_DB.filter(item => item.reply && String(item.reply).trim() !== '');
+        tutorHistory.innerHTML = doneItems.length
+          ? doneItems.map(item => {
+              const isAi = /AI/i.test(String(item.answeredBy || ''));
+const namaPenjawab = item.answeredBy || (currentUser?.role === 'tentor' ? currentUser.name : 'Tentor PRIMA-A');
+              return `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-700">${item.student} • ${item.jenjang} (${item.mapel})</span>
+                    <span class="font-bold px-2.5 py-0.5 rounded-full ${isAi ? 'bg-amber-200 text-amber-900' : 'bg-emerald-200 text-emerald-900'}">
+${isAi ? '🔒 Dijawab oleh AI (Terkunci)' : `✓ Dibahas oleh ${namaPenjawab}`}
+                    </span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-800 math-scroll">${item.question}</p>
+                  <div class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 math-scroll">${item.reply}</div>
+${item.replyPhoto ? `<img src="${item.replyPhoto}" alt="Foto pembahasan tentor" class="mt-2 max-h-72 rounded-lg border object-contain bg-white" />` : ''}
+<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+  <span>Pembahas: <strong>${isAi ? (item.answeredBy || 'AI') : namaPenjawab}</strong></span>
+  ${(() => {
+    const waUrl = buildWaManualUrl_(item.waMurid, item, namaPenjawab);
+    return waUrl
+      ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">💬 Kirim WA Manual</a>`
+      : '';
+  })()}
+</div>
+                </div>
+              `;
+            }).join('')
+          : '<p class="text-xs text-slate-400">Belum ada riwayat soal yang selesai dibahas.</p>';
+      }
+
+updateTutorPointBadge_();
+      renderStudentMyAnswers_();
+      renderMath();
+    }
+
+function buildWaManualUrl_(waRaw, item, namaTentor) {
+  const digits = String(waRaw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const phone = digits.startsWith('0') ? '62' + digits.slice(1) : (digits.startsWith('62') ? digits : '62' + digits);
+  const text = [
+    `Halo ${item.student}, pembahasan soal PRIMA-A (${item.jenjang} • ${item.mapel}) sudah tersedia.`,
+    `Penjawab: ${namaTentor || item.answeredBy || 'Tentor PRIMA-A'}.`,
+    `Silakan buka portal murid untuk melihat pembahasan lengkap & foto coretan.`
+  ].join('\n');
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+async function saveTutorReply(idx, sid) {
+      if (isSubmittingReply) return;
+      const item = ASK_QUEUE_DB[idx];
+      if (!item) return;
+
+      const key = String(sid || item.id || idx);
+      const val = (document.getElementById('replyInput-' + idx)?.value ?? replyDraftMap[key] ?? '').trim();
+      const photoVal = replyPhotoMap[key] || '';
+      if (!val && !photoVal) {
+        alert('Tulis pembahasan atau unggah foto coretan jawaban terlebih dahulu.');
+        return;
+      }
+
+      isSubmittingReply = true;
+      try {
+        const finalReply = val || '(Pembahasan berupa foto coretan terlampir)';
+        const namaTentor = currentUser?.name || 'Tentor PRIMA-A';
+        item.reply = finalReply;
+        item.replyPhoto = photoVal;
+        item.answeredBy = namaTentor;
+        item.status = 'Sudah Dibahas';
+
+        delete replyDraftMap[key];
+        delete replyPhotoMap[key];
+        saveSharedAskQueue_();
+
+        const gasUrl = getActiveGasUrlPortalSoal_();
+        if (gasUrl) {
+          try {
+            await fetch(gasUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'jawab_tanya_soal',
+                id_tanya: item.id,
+                jawaban: finalReply,
+                dijawab_oleh: namaTentor,
+                foto_jawaban_base64: photoVal
+              })
+            });
+          } catch (_) {}
+        }
+
+        window.__forceQueueRender = true;
+        renderAskLists();
+        alert(`Pembahasan oleh ${namaTentor} berhasil dikirim!`);
+      } finally {
+        isSubmittingReply = false;
+      }
+    }
+
+// DASHBOARD TENTOR
+function renderTutorDashboard() {
+      document.getElementById('tutorDashboard').classList.remove('hidden');
+      updateTutorPointBadge_();
+      renderTutorPackagesList_();
+      renderAskLists();
+    }
+
+    function switchTutorTab(tab) {
+      ['paket', 'materi', 'tanya'].forEach(t => {
+        document.getElementById('tutorTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+let newQuestionImgDataUrl = '';
+    let newExplanationImgDataUrl = '';
+    let editingPackageId = null;
+    const PACKAGES_STORAGE_KEY = 'PRIMA_A_PACKAGES_CUSTOM_V1';
+
+let draftQuestions = [];
+
+    function buildQuestionObjFromForm_() {
+      const q = document.getElementById('newQuestionText').value.trim();
+      const optA = document.getElementById('newOptA').value.trim();
+      const optB = document.getElementById('newOptB').value.trim();
+      const optC = document.getElementById('newOptC').value.trim();
+      const optD = document.getElementById('newOptD').value.trim();
+      const optE = (document.getElementById('newOptE')?.value || '').trim();
+      const opts = [optA, optB, optC, optD];
+      if (optE) opts.push(optE);
+
+      const checkedKeys = Array.from(document.querySelectorAll('input[name="newCorrectKeys"]:checked'))
+        .map(el => Number(el.value))
+        .filter(i => i < opts.length);
+      if (checkedKeys.length === 0) {
+        alert('Centang minimal satu kunci jawaban benar.');
+        return null;
+      }
+      if ((!q && !newQuestionImgDataUrl) || [optA, optB, optC, optD].some(o => !o)) {
+        alert('Lengkapi teks/gambar soal dan minimal opsi jawaban A–D.');
+        return null;
+      }
+      const score = Math.max(1, parseInt(document.getElementById('newQuestionScore')?.value, 10) || 10);
+      const explanation = document.getElementById('newExplanation').value.trim();
+      return {
+        q: q || '(Soal berupa gambar terlampir)',
+        qImage: newQuestionImgDataUrl || '',
+        options: opts,
+        answer: checkedKeys[0],
+        answers: checkedKeys,
+        isMultiple: checkedKeys.length > 1,
+        score,
+        explanation: explanation || (newExplanationImgDataUrl ? '(Pembahasan berupa gambar terlampir)' : 'Sesuai konsep materi.'),
+        explanationImage: newExplanationImgDataUrl || ''
+      };
+    }
+
+    function clearQuestionFormOnly_() {
+      document.getElementById('newQuestionText').value = '';
+      document.getElementById('newOptA').value = '';
+      document.getElementById('newOptB').value = '';
+      document.getElementById('newOptC').value = '';
+      document.getElementById('newOptD').value = '';
+      if (document.getElementById('newOptE')) document.getElementById('newOptE').value = '';
+      document.querySelectorAll('input[name="newCorrectKeys"]').forEach((cb, i) => { cb.checked = (i === 0); });
+      document.getElementById('newQuestionScore').value = '10';
+      document.getElementById('newExplanation').value = '';
+      clearPkgImage_('question');
+      clearPkgImage_('explanation');
+    }
+
+    function renderDraftQuestionsList_() {
+      const cnt = document.getElementById('draftQuestionCount');
+      const box = document.getElementById('draftQuestionsList');
+      if (cnt) cnt.textContent = String(draftQuestions.length);
+      if (!box) return;
+      if (!draftQuestions.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = draftQuestions.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
+          <span class="truncate"><strong>No. ${idx + 1}:</strong> ${item.q} <em>(Skor ${item.score})</em></span>
+          <button type="button" onclick="removeDraftQuestion_(${idx})" class="text-rose-700 font-bold text-[11px] shrink-0">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function addQuestionToDraft_() {
+      const qObj = buildQuestionObjFromForm_();
+      if (!qObj) return;
+      draftQuestions.push(qObj);
+      clearQuestionFormOnly_();
+      renderDraftQuestionsList_();
+      alert(`Butir soal ke-${draftQuestions.length} masuk ke draft paket. Lanjutkan ke nomor berikutnya!`);
+    }
+
+    function removeDraftQuestion_(idx) {
+      draftQuestions.splice(idx, 1);
+      renderDraftQuestionsList_();
+    }
+
+    function savePackagesToStorage_() {
+      try {
+        localStorage.setItem(PACKAGES_STORAGE_KEY, JSON.stringify(PACKAGES_DB));
+      } catch (_) {}
+    }
+
+    function loadPackagesFromStorage_() {
+      try {
+        const raw = localStorage.getItem(PACKAGES_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(arr) && arr.length > 0) {
+          PACKAGES_DB.length = 0;
+          arr.forEach(p => PACKAGES_DB.push(p));
+        }
+      } catch (_) {}
+    }
+
+    async function previewPkgImage_(event, target) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Pilih file gambar (JPG, PNG, atau WEBP).');
+        clearPkgImage_(target);
+        return;
+      }
+      await applyPkgImageFile_(file, target);
+    }
+
+    async function handlePkgPasteImage_(event, target) {
+      const items = event.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const file = it.getAsFile();
+          if (file) {
+            event.preventDefault();
+            await applyPkgImageFile_(file, target);
+            return;
+          }
+        }
+      }
+    }
+
+    async function applyPkgImageFile_(file, target) {
+      const isQ = target === 'question';
+      const wrap = document.getElementById(isQ ? 'newQuestionImgPreviewWrap' : 'newExplanationImgPreviewWrap');
+      const img = document.getElementById(isQ ? 'newQuestionImgPreview' : 'newExplanationImgPreview');
+      const name = document.getElementById(isQ ? 'newQuestionImgName' : 'newExplanationImgName');
+      if (name) name.textContent = 'Mengompres gambar...';
+      if (wrap) { wrap.classList.remove('hidden'); wrap.classList.add('flex'); }
+      try {
+        const compressed = await compressImageDataUrl_(file, 1280, 0.78);
+        if (isQ) newQuestionImgDataUrl = compressed;
+        else newExplanationImgDataUrl = compressed;
+        if (img) img.src = compressed;
+        const kb = Math.round((compressed.length * 3) / 4 / 1024);
+        if (name) name.textContent = `${file.name || 'crop-gambar.png'} (~${kb} KB)`;
+      } catch (_) {
+        clearPkgImage_(target);
+        alert('Gambar gagal diproses. Silakan coba ulang.');
+      }
+    }
+
+    function clearPkgImage_(target) {
+      const isQ = target === 'question';
+      if (isQ) newQuestionImgDataUrl = '';
+      else newExplanationImgDataUrl = '';
+      const inp = document.getElementById(isQ ? 'newQuestionImgInput' : 'newExplanationImgInput');
+      if (inp) inp.value = '';
+      const wrap = document.getElementById(isQ ? 'newQuestionImgPreviewWrap' : 'newExplanationImgPreviewWrap');
+      if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+    }
+
+    function cancelEditTutorPackage_() {
+editingPackageId = null;
+      draftQuestions = [];
+      renderDraftQuestionsList_();
+      document.getElementById('newPkgTitle').value = '';
+      document.getElementById('newPkgMapel').value = '';
+      document.getElementById('newPkgDuration').value = '15';
+      document.getElementById('newQuestionText').value = '';
+      document.getElementById('newOptA').value = '';
+      document.getElementById('newOptB').value = '';
+      document.getElementById('newOptC').value = '';
+document.getElementById('newOptD').value = '';
+      if (document.getElementById('newOptE')) document.getElementById('newOptE').value = '';
+      document.querySelectorAll('input[name="newCorrectKeys"]').forEach((cb, i) => { cb.checked = (i === 0); });
+      document.getElementById('newExplanation').value = '';
+      clearPkgImage_('question');
+      clearPkgImage_('explanation');
+      const heading = document.getElementById('pkgFormHeading');
+      const btnSave = document.getElementById('btnSaveTutorPkg');
+      const btnCancel = document.getElementById('btnCancelEditPkg');
+      if (heading) heading.textContent = 'Tambah Paket Try Out / Latihan Baru';
+      if (btnSave) btnSave.textContent = 'Simpan & Publikasikan Paket Soal';
+      if (btnCancel) btnCancel.classList.add('hidden');
+    }
+
+    function editTutorPackage_(pkgId) {
+      const pkg = PACKAGES_DB.find(p => p.id === pkgId);
+      if (!pkg) return;
+      const myName = String(currentUser?.name || '').trim().toLowerCase();
+      if (pkg.createdBy && myName && pkg.createdBy.trim().toLowerCase() !== myName) {
+        alert(`Paket ini dibuat oleh ${pkg.createdBy}. Hanya tentor pembuatnya yang dapat mengedit.`);
+        return;
+      }
+      editingPackageId = pkg.id;
+      const q0 = pkg.questions?.[0] || {};
+      document.getElementById('newPkgTitle').value = pkg.title || '';
+      document.getElementById('newPkgJenjang').value = pkg.jenjang || 'SMP';
+      document.getElementById('newPkgJenis').value = pkg.jenis || 'Try Out';
+      document.getElementById('newPkgMapel').value = pkg.mapel || '';
+      document.getElementById('newPkgDuration').value = pkg.duration || 15;
+      document.getElementById('newQuestionText').value = q0.q || '';
+      document.getElementById('newOptA').value = q0.options?.[0] || '';
+      document.getElementById('newOptB').value = q0.options?.[1] || '';
+      document.getElementById('newOptC').value = q0.options?.[2] || '';
+document.getElementById('newOptD').value = q0.options?.[3] || '';
+      if (document.getElementById('newOptE')) document.getElementById('newOptE').value = q0.options?.[4] || '';
+      const ansArr = Array.isArray(q0.answers) ? q0.answers.map(Number) : [Number(q0.answer ?? 0)];
+      document.querySelectorAll('input[name="newCorrectKeys"]').forEach(cb => {
+        cb.checked = ansArr.includes(Number(cb.value));
+      });
+document.getElementById('newQuestionScore').value = String(q0.score ?? 10);
+document.getElementById('newExplanation').value = q0.explanation || '';
+      draftQuestions = Array.isArray(pkg.questions) ? pkg.questions.slice(1) : [];
+      renderDraftQuestionsList_();
+
+      newQuestionImgDataUrl = q0.qImage || '';
+      if (newQuestionImgDataUrl) {
+        document.getElementById('newQuestionImgPreview').src = newQuestionImgDataUrl;
+        document.getElementById('newQuestionImgName').textContent = 'Gambar soal tersimpan';
+        const w = document.getElementById('newQuestionImgPreviewWrap');
+        w.classList.remove('hidden'); w.classList.add('flex');
+      } else { clearPkgImage_('question'); }
+
+      newExplanationImgDataUrl = q0.explanationImage || '';
+      if (newExplanationImgDataUrl) {
+        document.getElementById('newExplanationImgPreview').src = newExplanationImgDataUrl;
+        document.getElementById('newExplanationImgName').textContent = 'Gambar pembahasan tersimpan';
+        const w = document.getElementById('newExplanationImgPreviewWrap');
+        w.classList.remove('hidden'); w.classList.add('flex');
+      } else { clearPkgImage_('explanation'); }
+
+      document.getElementById('pkgFormHeading').textContent = `Edit Paket: ${pkg.title}`;
+      document.getElementById('btnSaveTutorPkg').textContent = 'Simpan Perubahan & Publikasikan';
+      document.getElementById('btnCancelEditPkg').classList.remove('hidden');
+      document.getElementById('tutorTabPaket').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteTutorPackage_(pkgId) {
+      const idx = PACKAGES_DB.findIndex(p => p.id === pkgId);
+      if (idx === -1) return;
+      const pkg = PACKAGES_DB[idx];
+      if (!confirm(`Hapus paket "${pkg.title}"?`)) return;
+      PACKAGES_DB.splice(idx, 1);
+      savePackagesToStorage_();
+      if (editingPackageId === pkgId) cancelEditTutorPackage_();
+      renderTutorPackagesList_();
+      alert('Paket soal berhasil dihapus.');
+    }
+
+    function renderTutorPackagesList_() {
+      const box = document.getElementById('tutorPackagesList');
+      if (!box) return;
+      if (!PACKAGES_DB.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500">Belum ada paket soal.</p>';
+        return;
+      }
+      const myName = String(currentUser?.name || '').trim().toLowerCase();
+      box.innerHTML = PACKAGES_DB.map(pkg => {
+        const isOwner = !pkg.createdBy || (myName && pkg.createdBy.trim().toLowerCase() === myName);
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900">${pkg.title}</div>
+              <div class="text-xs text-slate-600">
+                ${pkg.jenjang} • ${pkg.mapel} • ${pkg.jenis} • ${pkg.duration} menit • Pembuat: <strong>${pkg.createdBy || 'Sistem PRIMA-A'}</strong>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${isOwner ? `<button type="button" onclick="editTutorPackage_('${pkg.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0B3B8C] text-xs font-bold">✏️ Edit</button>` : ''}
+              <button type="button" onclick="deleteTutorPackage_('${pkg.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑️ Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveTutorPackage() {
+      const title = document.getElementById('newPkgTitle').value.trim();
+      const jenjang = document.getElementById('newPkgJenjang').value;
+      const jenis = document.getElementById('newPkgJenis').value;
+      const mapel = document.getElementById('newPkgMapel').value.trim() || 'Umum';
+      const duration = parseInt(document.getElementById('newPkgDuration').value, 10) || 15;
+const hasFormInput = Boolean(
+        document.getElementById('newQuestionText').value.trim() ||
+        newQuestionImgDataUrl ||
+        document.getElementById('newOptA').value.trim() ||
+        document.getElementById('newOptB').value.trim()
+      );
+      const currentQ = hasFormInput ? buildQuestionObjFromForm_() : null;
+      if (hasFormInput && !currentQ) return;
+
+      const allQuestions = [...draftQuestions];
+      if (currentQ) allQuestions.push(currentQ);
+      if (allQuestions.length === 0) {
+        alert('Tambahkan minimal 1 butir soal terlebih dahulu.');
+        return;
+      }
+
+      if (editingPackageId) {
+        const idx = PACKAGES_DB.findIndex(p => p.id === editingPackageId);
+        if (idx !== -1) {
+          PACKAGES_DB[idx] = {
+            ...PACKAGES_DB[idx],
+            title,
+            jenjang,
+            jenis,
+            mapel,
+            duration,
+            focusGuard: jenis === 'Try Out',
+            questions: allQuestions,
+            updatedAt: new Date().toISOString()
+          };
+        }
+        savePackagesToStorage_();
+        cancelEditTutorPackage_();
+        renderTutorPackagesList_();
+        alert('Perubahan paket soal berhasil disimpan & dipublikasikan!');
+        return;
+      }
+
+      PACKAGES_DB.unshift({
+        id: 'PKG-' + Date.now(),
+        title,
+        jenjang,
+        jenis,
+        mapel,
+        duration,
+        focusGuard: jenis === 'Try Out',
+        createdBy: currentUser?.name || 'Tentor PRIMA-A',
+        questions: allQuestions
+      });
+
+      savePackagesToStorage_();
+      cancelEditTutorPackage_();
+      renderTutorPackagesList_();
+      alert('Paket soal berhasil ditambahkan dan siap dikerjakan murid!');
+    }
+
+    function saveTutorMaterial() {
+      const title = document.getElementById('matTitle').value.trim();
+      const jenjang = document.getElementById('matJenjang').value;
+      const mapel = document.getElementById('matMapel').value.trim() || 'Umum';
+      const content = document.getElementById('matContent').value.trim();
+      if (!title || !content) {
+        alert('Isi judul dan ringkasan materi terlebih dahulu.');
+        return;
+      }
+      MATERIALS_DB.unshift({ id: 'MAT-' + Date.now(), title, jenjang, mapel, content });
+      alert('Materi & rangkuman berhasil dipublikasikan!');
+    }
+
+async function fetchPortalDataJsonp_(gasUrl) {
+  return new Promise((resolve) => {
+    const cbName = '__primaLoginCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    const cleanup = () => {
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    const timer = setTimeout(() => { cleanup(); resolve(null); }, 8000);
+    window[cbName] = (res) => { clearTimeout(timer); cleanup(); resolve(res); };
+    script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    script.src = `${gasUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+const PORTAL_AUTH_CACHE_KEY = 'PRIMA_A_PORTAL_AUTH_CACHE_V1';
+const PORTAL_AUTH_CACHE_TTL_MS = 5 * 60 * 1000;
+let __portalDataCache = null;
+let __portalDataCacheAt = 0;
+let __portalDataInflight = null;
+
+function loadPortalAuthCache_() {
+  if (__portalDataCache && (Date.now() - __portalDataCacheAt) < PORTAL_AUTH_CACHE_TTL_MS) {
+    return __portalDataCache;
+  }
+  try {
+    const raw = localStorage.getItem(PORTAL_AUTH_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.data && (Date.now() - Number(parsed.savedAt || 0)) < PORTAL_AUTH_CACHE_TTL_MS) {
+      __portalDataCache = parsed.data;
+      __portalDataCacheAt = Number(parsed.savedAt || 0);
+      return __portalDataCache;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function savePortalAuthCache_(data) {
+  if (!data || typeof data !== 'object') return;
+  __portalDataCache = data;
+  __portalDataCacheAt = Date.now();
+  try {
+    localStorage.setItem(PORTAL_AUTH_CACHE_KEY, JSON.stringify({ savedAt: __portalDataCacheAt, data }));
+  } catch (_) {}
+}
+
+async function getPortalDataCached_(gasUrl, forceRefresh = false) {
+  const cached = !forceRefresh ? loadPortalAuthCache_() : null;
+  if (cached) return cached;
+  if (__portalDataInflight) return __portalDataInflight;
+
+  __portalDataInflight = (async () => {
+    const res = await fetchPortalDataJsonp_(gasUrl);
+    if (res?.ok && res?.data) {
+      savePortalAuthCache_(res.data);
+      return res.data;
+    }
+    return null;
+  })();
+
+  try {
+    return await __portalDataInflight;
+  } finally {
+    __portalDataInflight = null;
+  }
+}
+
+const _origLoginWithTokenAsync = loginWithToken;
+loginWithToken = async function(role) {
+  const raw = role === 'murid'
+    ? document.getElementById('studentTokenInput').value.trim().toUpperCase()
+    : document.getElementById('tutorTokenInput').value.trim().toUpperCase();
+  const alertBox = document.getElementById('gateAlert');
+  alertBox.classList.add('hidden');
+
+  if (USERS_DB[raw]?.status === 'AKTIF' && USERS_DB[raw]?.role === role) {
+    return _origLoginWithTokenAsync(role);
+  }
+
+  let muridArr = [];
+  let tokens = [];
+  try {
+    const adminRaw = localStorage.getItem('PRIMA_A_BIMBEL_DATA_V1');
+    const adminParsed = adminRaw ? JSON.parse(adminRaw) : null;
+    muridArr = Array.isArray(adminParsed?.state?.murid) ? adminParsed.state.murid : [];
+    tokens = Array.isArray(adminParsed?.state?.portalTokens)
+      ? adminParsed.state.portalTokens
+      : JSON.parse(localStorage.getItem('PRIMA_A_PORTAL_TOKENS_V1') || '[]');
+  } catch (_) {}
+
+  let rec = tokens.find(t => String(t.token || '').trim().toUpperCase() === raw);
+  const gasUrl = getActiveGasUrlPortalSoal_();
+  let sheetData = null;
+
+  if ((!rec && role === 'murid') || role === 'tentor') {
+    if (gasUrl) {
+      sheetData = await getPortalDataCached_(gasUrl, false);
+      if (!sheetData) {
+        sheetData = await getPortalDataCached_(gasUrl, true);
+      }
+      if (sheetData) {
+        if (Array.isArray(sheetData.murid) && sheetData.murid.length) muridArr = sheetData.murid;
+        const sheetTokens = sheetData.portal_tokens || sheetData.portalTokens;
+        if (Array.isArray(sheetTokens) && sheetTokens.length) tokens = sheetTokens;
+        rec = tokens.find(t => String(t.token || '').trim().toUpperCase() === raw);
+      }
+    }
+  }
+
+  if (rec) {
+    const recMuridId = String(rec.murid_id ?? rec.muridId ?? '').trim();
+    const m = muridArr.find(x => String(x.id_murid ?? x.id ?? '').trim() === recMuridId);
+    const isRevoked = Boolean(rec.revoked || String(rec.status || '').toUpperCase() === 'DICABUT');
+    const sisa = Number(m?.sisaKuota ?? m?.sisa_kuota ?? 0);
+    const hasExplicitPaymentField = m && (
+      m.lunas !== undefined ||
+      m.status_bayar !== undefined ||
+      m.statusBayar !== undefined ||
+      m.pembayaran !== undefined
+    );
+
+    const lunas = !m
+      ? false
+      : (hasExplicitPaymentField
+        ? (
+            m.lunas === true ||
+            /lunas|paid|aktif/i.test(String(m.status_bayar ?? m.statusBayar ?? m.pembayaran ?? ''))
+          )
+        : (String(m.status || 'Aktif').toLowerCase() === 'aktif' && sisa > 0));
+
+    let alasan = '';
+    if (isRevoked) alasan = 'token dicabut admin.';
+    else if (!m || String(m.status || 'Aktif').toLowerCase() !== 'aktif') alasan = 'murid tidak aktif.';
+    else if (!lunas) alasan = 'pembayaran belum lunas.';
+    else if (sisa <= 0) alasan = 'paket PTM habis.';
+
+    if (alasan) {
+      alertBox.textContent = `Token tidak berlaku: ${alasan}`;
+      alertBox.className = 'mt-5 p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+      alertBox.classList.remove('hidden');
+      return;
+    }
+
+    const j = String(m.jenjang || '').toUpperCase();
+    const kls = parseInt(String(m.kelas || '0'), 10);
+    const portalJenjang = j.includes('SD') ? (kls <= 5 ? 'SD 1-5' : 'SD 6') : (j.includes('SMP') ? 'SMP' : 'SMA');
+    USERS_DB[raw] = {
+      role: 'murid',
+      id_murid: recMuridId,
+      name: m.nama || m.nama_lengkap || m.panggilan,
+      jenjang: portalJenjang,
+      kelas: `${m.jenjang} Kelas ${m.kelas}`,
+      status: 'AKTIF'
+    };
+  }
+
+  if (role === 'tentor') {
+    const tentorRows = Array.isArray(sheetData?.tentor) ? sheetData.tentor : [];
+    const tMatch = tentorRows.find(t =>
+      String(t.token || '').replace(/[\u200B-\u200D\uFEFF\s]/g, '').trim().toUpperCase() === raw
+    );
+
+    if (tMatch) {
+      const statusT = String(tMatch.status || 'Aktif').trim().toUpperCase();
+      if (statusT !== 'AKTIF') {
+        alertBox.textContent = 'Token tentor sudah tidak aktif. Hubungi admin PRIMA-A.';
+        alertBox.className = 'mt-5 p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const jenjangStr = String(tMatch.jenjang || 'SMP/MTs');
+      const primaryJenjang = jenjangStr.includes('SMA')
+        ? 'SMA'
+        : (jenjangStr.includes('SMP') ? 'SMP' : (jenjangStr.includes('SD') ? 'SD 6' : 'UTBK-SNBT'));
+
+      USERS_DB[raw] = {
+        role: 'tentor',
+        name: tMatch.nama_panggilan || tMatch.nama_lengkap || 'Tentor PRIMA-A',
+        jenjang: primaryJenjang,
+        kelas: jenjangStr,
+        status: 'AKTIF'
+      };
+    }
+  }
+
+  return _origLoginWithTokenAsync(role);
+};
+
+const TANYA_SHARED_KEY = 'PRIMA_A_TANYA_SOAL_SHARED_V1';
+
+function loadSharedAskQueue_() {
+  try {
+    const raw = localStorage.getItem(TANYA_SHARED_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr) && arr.length > 0) {
+      ASK_QUEUE_DB.length = 0;
+      arr.forEach(x => ASK_QUEUE_DB.push(x));
+    }
+  } catch (_) {}
+}
+
+function saveSharedAskQueue_() {
+  try {
+    localStorage.setItem(TANYA_SHARED_KEY, JSON.stringify(ASK_QUEUE_DB));
+  } catch (_) {}
+}
+
+function buatJawabanFallbackAI_(item) {
+  return `Jawaban Otomatis AI PRIMA-A (${item.jenjang} • ${item.mapel}): Identifikasi dulu data/rumus utama pada soal "${item.question}", susun langkah penyelesaian secara runtut, lalu verifikasi satuan/hasil akhirnya. (Catatan: aktif otomatis karena melewati batas 1×24 jam tanpa respon tentor.)`;
+}
+
+async function kirimJawabanKeSheets_(idTanya, jawaban, dijawabOleh) {
+  const gasUrl = getActiveGasUrlPortalSoal_();
+  if (!gasUrl || !idTanya) return;
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify({
+        action: 'jawab_tanya_soal',
+        id_tanya: idTanya,
+        jawaban: jawaban,
+        dijawab_oleh: dijawabOleh
+      })
+    });
+  } catch (_) {}
+}
+
+function cekDanJawabOtomatis24Jam_() {
+  const batasMs = 24 * 60 * 60 * 1000;
+  const nowMs = Date.now();
+  let adaPerubahan = false;
+  ASK_QUEUE_DB.forEach(item => {
+    const createdMs = Number(item.createdAt || 0);
+    if (!item.reply && createdMs > 0 && (nowMs - createdMs) >= batasMs) {
+      item.reply = buatJawabanFallbackAI_(item);
+      item.answeredBy = 'AI (Otomatis >24 Jam)';
+      adaPerubahan = true;
+      kirimJawabanKeSheets_(item.id, item.reply, item.answeredBy);
+    }
+  });
+  if (adaPerubahan) saveSharedAskQueue_();
+}
+
+const _origSubmitAskQuestion = submitAskQuestion;
+submitAskQuestion = function() {
+  const beforeLen = ASK_QUEUE_DB.length;
+  _origSubmitAskQuestion();
+  if (ASK_QUEUE_DB.length > beforeLen) {
+    ASK_QUEUE_DB[0].createdAt = Date.now();
+    ASK_QUEUE_DB[0].answeredBy = '';
+    saveSharedAskQueue_();
+  }
+};
+
+function mintaJawabanAIOtomatis() {
+  cekDanJawabOtomatis24Jam_();
+  if (ASK_QUEUE_DB.length > 0 && !ASK_QUEUE_DB[0].reply) {
+    ASK_QUEUE_DB[0].reply = buatJawabanFallbackAI_(ASK_QUEUE_DB[0]);
+    ASK_QUEUE_DB[0].answeredBy = 'AI (Dipicu Manual)';
+    saveSharedAskQueue_();
+    kirimJawabanKeSheets_(ASK_QUEUE_DB[0].id, ASK_QUEUE_DB[0].reply, ASK_QUEUE_DB[0].answeredBy);
+    renderAskLists();
+    alert('Jawaban AI sudah ditambahkan ke pertanyaan terbaru.');
+  } else {
+    renderAskLists();
+  }
+}
+
+const _origRenderAskLists = renderAskLists;
+renderAskLists = function() {
+loadPackagesFromStorage_();
+loadSharedAskQueue_();
+cekDanJawabOtomatis24Jam_();
+  _origRenderAskLists();
+};
+
+loadSharedAskQueue_();
+cekDanJawabOtomatis24Jam_();
+setInterval(() => {
+  cekDanJawabOtomatis24Jam_();
+  if (currentUser) renderAskLists();
+}, 60000);
+
+function getActiveGasUrlPortalSoal_() {
+      return (
+        localStorage.getItem('prima_a_gas_url') ||
+        (document.getElementById('gasUrlInput')?.value || '').trim() ||
+        PORTAL_SOAL_GAS_URL
+      );
+    }
+
+async function kirimTanyaSoalKeSheets_(item) {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl) return false;
+      const payload = {
+        action: 'kirim_tanya_soal',
+        id_tanya: item.id,
+        id_murid: currentUser?.id_murid || '',
+        token_murid: currentUser?.token || '',
+        nama_murid: item.student,
+        jenjang: item.jenjang,
+        mapel: item.mapel,
+        pertanyaan: item.question,
+        foto_base64: item.photo || ''
+      };
+      await fetch(gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    const _origSubmitAskQuestionSheets = submitAskQuestion;
+    submitAskQuestion = async function() {
+      const beforeLen = ASK_QUEUE_DB.length;
+      _origSubmitAskQuestionSheets();
+      if (ASK_QUEUE_DB.length <= beforeLen) return;
+
+const latest = ASK_QUEUE_DB[0];
+latest.createdAt = Date.now();
+latest.answeredBy = '';
+latest.reply = '';
+saveSharedAskQueue_();
+
+      try {
+        await kirimTanyaSoalKeSheets_(latest);
+      } catch (_) {
+        // Tetap tersimpan di antrean lokal jika sinyal HP sedang putus
+      }
+    };
+
+    function muatAntreanTanyaSoalSheets_() {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl) return;
+      const cbName = '__primaSoalAskCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const cleanup = () => {
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(cleanup, 10000);
+
+      window[cbName] = (res) => {
+        clearTimeout(timer);
+        cleanup();
+const rows = res?.data?.tanya_soal;
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const muridRows = Array.isArray(res?.data?.murid) ? res.data.murid : [];
+        const waById = {};
+        const waByName = {};
+        muridRows.forEach(m => {
+          const waVal = String(m.wa_murid || m.wa_ortu || m.wa || '').trim();
+          const idVal = String(m.id_murid || m.id || '').trim();
+          const namaLkp = String(m.nama_lengkap || m.nama || '').trim().toLowerCase();
+          const namaPgl = String(m.nama_panggilan || m.panggilan || '').trim().toLowerCase();
+          if (idVal && waVal) waById[idVal] = waVal;
+          if (namaLkp && waVal) waByName[namaLkp] = waVal;
+          if (namaPgl && waVal) waByName[namaPgl] = waVal;
+        });
+
+const mapped = rows.slice().reverse().map(r => ({
+  id: String(r.id_tanya || ('ASK-' + Date.now())),
+  student: String(r.nama_murid || 'Murid'),
+  studentId: String(r.id_murid || ''),
+  studentToken: String(r.token_murid || ''),
+waMurid: waById[String(r.id_murid || '').trim()] || waByName[String(r.nama_murid || '').trim().toLowerCase()] || '',
+  jenjang: String(r.jenjang || ''),
+  mapel: String(r.mapel || 'Umum'),
+  question: String(r.pertanyaan || ''),
+  photo: String(r.foto_base64 || ''),
+  reply: String(r.jawaban || ''),
+  answeredBy: String(r.dijawab_oleh || ''),
+  replyPhoto: String(r.foto_jawaban_base64 || ''),
+  createdAt: r.waktu_kirim ? new Date(r.waktu_kirim).getTime() : 0
+}));
+
+const byId = new Map();
+ASK_QUEUE_DB.forEach(item => {
+  if (item && item.id) byId.set(String(item.id), item);
+});
+
+mapped.forEach(remote => {
+  const local = byId.get(String(remote.id));
+  if (local && !remote.reply && local.reply) {
+    remote.reply = local.reply;
+  }
+  if (local && !remote.answeredBy && local.answeredBy) {
+    remote.answeredBy = local.answeredBy;
+  }
+if (local && !remote.replyPhoto && local.replyPhoto) {
+    remote.replyPhoto = local.replyPhoto;
+  }
+  byId.set(String(remote.id), remote);
+});
+
+const merged = Array.from(byId.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+ASK_QUEUE_DB.length = 0;
+merged.forEach(x => ASK_QUEUE_DB.push(x));
+saveSharedAskQueue_();
+if (currentUser && !hasActiveReplyTyping_() && !isSubmittingReply) {
+  window.__forceQueueRender = true;
+  renderAskLists();
+}
+      };
+
+      const sep = gasUrl.includes('?') ? '&' : '?';
+      script.src = `${gasUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+      document.head.appendChild(script);
+    }
+
+    const _origRenderAskListsSheets = renderAskLists;
+    renderAskLists = function() {
+      _origRenderAskListsSheets();
+      muatAntreanTanyaSoalSheets_();
+    };
+
+    // PENGATURAN KONEKSI SHEETS & LOGO
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function saveSettings() {
+      const logoUrl = document.getElementById('logoUrlInput').value.trim();
+      const gasUrl = document.getElementById('gasUrlInput').value.trim();
+      if (gasUrl) localStorage.setItem('prima_a_gas_url', gasUrl);
+      if (logoUrl) {
+        localStorage.setItem('prima_a_logo_url', logoUrl);
+        document.getElementById('logoContainer').innerHTML = `<img src="${logoUrl}" alt="Logo PRIMA-A" class="w-full h-full object-contain" />`;
+      }
+      closeSettingsModal();
+      alert('Pengaturan tersimpan!');
+    }
+  </script>
+</body>
+</html>
