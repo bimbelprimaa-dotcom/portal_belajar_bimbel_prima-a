@@ -425,9 +425,14 @@
       </div>
       <div id="draftQuestionsList" class="space-y-1.5 text-xs text-slate-700"></div>
 
-      <!-- DAFTAR PAKET SOAL (EDIT & HAPUS) -->
+<!-- DAFTAR PAKET SOAL (EDIT & HAPUS) -->
       <div class="pt-5 mt-2 border-t border-slate-200 space-y-3">
-        <h4 class="font-extrabold text-sm text-slate-800">Daftar Paket Soal Tersedia (Edit &amp; Hapus)</h4>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-extrabold text-sm text-slate-800">Daftar Paket Soal Tersedia (Edit &amp; Hapus)</h4>
+          <button type="button" onclick="syncLocalPackagesToSheets_()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            ☁️ Sinkronkan Paket Lokal ke Sheets
+          </button>
+        </div>
         <div id="tutorPackagesList" class="space-y-2.5 text-sm"></div>
       </div>
     </div>
@@ -854,34 +859,44 @@ if (askBox) askBox.classList.remove('hidden');
         ? 'Tampilan Mode Ceria SD (Kelas 1–5): tombol besar, huruf jelas, dan latihan nyaman tanpa tekanan.'
         : 'Tampilan Mode Simulasi Ujian (Kelas 6 SD–12 SMA/UTBK-SNBT/SKD): dilengkapi timer, ragu-ragu, rumus presisi & Focus Guard.';
 
-      const pkgs = PACKAGES_DB.filter(p => p.jenjang === currentUser.jenjang || currentUser.jenjang === 'UTBK-SNBT');
-      const ujianContainer = document.getElementById('studentTabUjian');
-      ujianContainer.innerHTML = pkgs.map(pkg => `
-        <div class="bg-white border-2 ${pkg.jenjang === 'SD 1-5' ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${pkg.focusGuard ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${pkg.jenis} ${pkg.focusGuard ? '• Focus Guard' : '• Mode Ramah'}
-              </span>
-              <span class="text-xs font-bold text-slate-500">⏱ ${pkg.duration} Menit • ${pkg.questions.length} Soal</span>
-            </div>
-            <h4 class="font-extrabold text-base sm:text-lg text-slate-900">${pkg.title}</h4>
-            <p class="text-xs text-slate-500 mt-1">Mapel: ${pkg.mapel} • Jenjang: ${pkg.jenjang}</p>
-          </div>
-          <button onclick="startExam('${pkg.id}')" class="mt-4 w-full ${pkg.jenjang === 'SD 1-5' ? 'bg-amber-400 hover:bg-amber-300 text-slate-900 text-base py-3.5' : 'bg-[#0B3B8C] hover:bg-blue-900 text-white text-sm py-3'} font-extrabold rounded-xl shadow transition">
-            Mulai ${pkg.jenis} →
-          </button>
-        </div>
-      `).join('');
+const cocokJenjang = (itemJenjang) => {
+        if (currentUser.jenjang === 'UTBK-SNBT') return true;
+        if (currentUser.jenjang === 'SMA') return itemJenjang === 'SMA' || itemJenjang === 'UTBK-SNBT';
+        return itemJenjang === currentUser.jenjang;
+      };
 
-      const mats = MATERIALS_DB.filter(m => m.jenjang === currentUser.jenjang || currentUser.jenjang === 'UTBK-SNBT');
-      document.getElementById('studentTabMateri').innerHTML = mats.map(m => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <span class="text-xs font-bold bg-blue-100 text-[#0B3B8C] px-2.5 py-1 rounded-full">${m.mapel} • ${m.jenjang}</span>
-          <h4 class="font-extrabold text-base text-slate-900 mt-2">${m.title}</h4>
-          <p class="text-sm text-slate-700 mt-2 leading-relaxed math-scroll">${m.content}</p>
-        </div>
-      `).join('');
+      const pkgs = PACKAGES_DB.filter(p => cocokJenjang(p.jenjang));
+      const ujianContainer = document.getElementById('studentTabUjian');
+      ujianContainer.innerHTML = pkgs.length
+        ? pkgs.map(pkg => `
+            <div class="bg-white border-2 ${pkg.jenjang === 'SD 1-5' ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${pkg.focusGuard ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                    ${pkg.jenis} ${pkg.focusGuard ? '• Focus Guard' : '• Mode Ramah'}
+                  </span>
+                  <span class="text-xs font-bold text-slate-500">⏱ ${pkg.duration} Menit • ${pkg.questions.length} Soal</span>
+                </div>
+                <h4 class="font-extrabold text-base sm:text-lg text-slate-900">${pkg.title}</h4>
+                <p class="text-xs text-slate-500 mt-1">Mapel: ${pkg.mapel} • Jenjang: ${pkg.jenjang}</p>
+              </div>
+              <button onclick="startExam('${pkg.id}')" class="mt-4 w-full ${pkg.jenjang === 'SD 1-5' ? 'bg-amber-400 hover:bg-amber-300 text-slate-900 text-base py-3.5' : 'bg-[#0B3B8C] hover:bg-blue-900 text-white text-sm py-3'} font-extrabold rounded-xl shadow transition">
+                Mulai ${pkg.jenis} →
+              </button>
+            </div>
+          `).join('')
+        : `<div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">Belum ada paket Try Out atau latihan untuk jenjang <b>${currentUser.jenjang}</b>.</div>`;
+
+      const mats = MATERIALS_DB.filter(m => cocokJenjang(m.jenjang));
+      document.getElementById('studentTabMateri').innerHTML = mats.length
+        ? mats.map(m => `
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <span class="text-xs font-bold bg-blue-100 text-[#0B3B8C] px-2.5 py-1 rounded-full">${m.mapel} • ${m.jenjang}</span>
+              <h4 class="font-extrabold text-base text-slate-900 mt-2">${m.title}</h4>
+              <p class="text-sm text-slate-700 mt-2 leading-relaxed math-scroll">${m.content}</p>
+            </div>
+          `).join('')
+        : `<div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">Belum ada materi atau rangkuman untuk jenjang <b>${currentUser.jenjang}</b>.</div>`;
 
       renderAskLists();
       renderMath();
@@ -1252,9 +1267,23 @@ function submitAskQuestion() {
     }
 
 function renderAskLists() {
-      const studentList = document.getElementById('studentAskList');
+const studentList = document.getElementById('studentAskList');
       if (studentList) {
-        studentList.innerHTML = ASK_QUEUE_DB.map(item => {
+        const myName = String(currentUser?.name || '').trim().toLowerCase();
+        const myToken = String(currentUser?.token || '').trim().toUpperCase();
+        const myId = String(currentUser?.id_murid || '').trim();
+        const myAskItems = currentUser?.role === 'murid'
+          ? ASK_QUEUE_DB.filter(item => {
+              const matchId = myId && item.studentId && String(item.studentId).trim() === myId;
+              const matchToken = myToken && item.studentToken && String(item.studentToken).trim().toUpperCase() === myToken;
+              const matchName = myName && String(item.student || '').trim().toLowerCase() === myName;
+              return matchId || matchToken || matchName;
+            })
+          : ASK_QUEUE_DB;
+
+        studentList.innerHTML = myAskItems.length
+          ? myAskItems.map(item => {
+
           const isAi = /AI/i.test(String(item.answeredBy || ''));
           const labelStatus = item.reply
             ? (isAi ? `🤖 Sudah Dijawab oleh AI` : `✓ Sudah Dibahas${item.answeredBy ? ' oleh ' + item.answeredBy : ''}`)
@@ -1275,7 +1304,8 @@ function renderAskLists() {
               ${item.replyPhoto ? `<img src="${item.replyPhoto}" alt="Foto pembahasan tentor" class="mt-2 max-h-72 rounded-lg border object-contain" />` : ''}
             </div>
           `;
-        }).join('');
+}).join('')
+          : '<p class="text-xs text-slate-500">Belum ada riwayat tanya soal atas akun Anda.</p>';
       }
 
       const tutorQueue = document.getElementById('tutorAskQueue');
@@ -1675,8 +1705,9 @@ document.getElementById('newExplanation').value = q0.explanation || '';
       const pkg = PACKAGES_DB[idx];
       if (!confirm(`Hapus paket "${pkg.title}"?`)) return;
       PACKAGES_DB.splice(idx, 1);
-      savePackagesToStorage_();
+savePackagesToStorage_();
       if (editingPackageId === pkgId) cancelEditTutorPackage_();
+      kirimHapusPaketKeSheets_(pkgId);
       renderTutorPackagesList_();
       alert('Paket soal berhasil dihapus.');
     }
@@ -1745,14 +1776,16 @@ const hasFormInput = Boolean(
             updatedAt: new Date().toISOString()
           };
         }
+const updatedPkg = PACKAGES_DB[idx];
         savePackagesToStorage_();
+        kirimPaketKeSheets_(updatedPkg);
         cancelEditTutorPackage_();
         renderTutorPackagesList_();
         alert('Perubahan paket soal berhasil disimpan & dipublikasikan!');
         return;
       }
 
-      PACKAGES_DB.unshift({
+      const newPkg = {
         id: 'PKG-' + Date.now(),
         title,
         jenjang,
@@ -1762,9 +1795,11 @@ const hasFormInput = Boolean(
         focusGuard: jenis === 'Try Out',
         createdBy: currentUser?.name || 'Tentor PRIMA-A',
         questions: allQuestions
-      });
+      };
+      PACKAGES_DB.unshift(newPkg);
 
       savePackagesToStorage_();
+      kirimPaketKeSheets_(newPkg);
       cancelEditTutorPackage_();
       renderTutorPackagesList_();
       alert('Paket soal berhasil ditambahkan dan siap dikerjakan murid!');
@@ -1779,7 +1814,17 @@ const hasFormInput = Boolean(
         alert('Isi judul dan ringkasan materi terlebih dahulu.');
         return;
       }
-      MATERIALS_DB.unshift({ id: 'MAT-' + Date.now(), title, jenjang, mapel, content });
+const newMat = {
+        id: 'MAT-' + Date.now(),
+        title,
+        jenjang,
+        mapel,
+        content,
+        createdBy: currentUser?.name || 'Tentor PRIMA-A'
+      };
+
+      MATERIALS_DB.unshift(newMat);
+      kirimMateriKeSheets_(newMat);
       alert('Materi & rangkuman berhasil dipublikasikan!');
     }
 
@@ -2200,11 +2245,107 @@ if (currentUser && !hasActiveReplyTyping_() && !isSubmittingReply) {
       document.head.appendChild(script);
     }
 
+async function kirimPaketKeSheets_(pkg) {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl || !pkg) return;
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'simpan_paket_soal', paket: pkg })
+        });
+      } catch (_) {}
+    }
+
+    async function kirimHapusPaketKeSheets_(pkgId) {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl || !pkgId) return;
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'hapus_paket_soal', id_paket: pkgId })
+        });
+      } catch (_) {}
+    }
+
+    async function kirimMateriKeSheets_(mat) {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl || !mat) return;
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'simpan_materi', materi: mat })
+        });
+      } catch (_) {}
+    }
+
+    async function syncLocalPackagesToSheets_() {
+      let localPkgs = [];
+      try {
+        const raw = localStorage.getItem(PACKAGES_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) localPkgs = arr.filter(p => p && String(p.id || '').startsWith('PKG-'));
+      } catch (_) {}
+      if (!localPkgs.length) {
+        alert('Tidak ada paket soal lokal tambahan di browser ini.');
+        return;
+      }
+      for (const pkg of localPkgs) {
+        await kirimPaketKeSheets_(pkg);
+      }
+      alert(`${localPkgs.length} paket soal lokal dikirim ke Google Sheets.`);
+    }
+
+    function muatPaketDanMateriSheets_() {
+      const gasUrl = getActiveGasUrlPortalSoal_();
+      if (!gasUrl) return;
+      const cbName = '__primaPkgMatCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const cleanup = () => {
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(cleanup, 10000);
+      window[cbName] = (res) => {
+        clearTimeout(timer);
+        cleanup();
+        const remotePkgs = Array.isArray(res?.data?.paket_soal) ? res.data.paket_soal : [];
+        if (remotePkgs.length) {
+          const byId = new Map();
+          PACKAGES_DB.forEach(p => { if (p?.id) byId.set(String(p.id), p); });
+          remotePkgs.forEach(p => { if (p?.id) byId.set(String(p.id), p); });
+          PACKAGES_DB.length = 0;
+          Array.from(byId.values()).forEach(p => PACKAGES_DB.push(p));
+          savePackagesToStorage_();
+          renderTutorPackagesList_();
+        }
+        const remoteMats = Array.isArray(res?.data?.materi_belajar) ? res.data.materi_belajar : [];
+        if (remoteMats.length) {
+          const byId = new Map();
+          MATERIALS_DB.forEach(m => { if (m?.id) byId.set(String(m.id), m); });
+          remoteMats.forEach(m => { if (m?.id) byId.set(String(m.id), m); });
+          MATERIALS_DB.length = 0;
+          Array.from(byId.values()).forEach(m => MATERIALS_DB.push(m));
+        }
+        if (currentUser?.role === 'murid') renderStudentDashboard();
+      };
+      const sep = gasUrl.includes('?') ? '&' : '?';
+      script.src = `${gasUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+      document.head.appendChild(script);
+    }
+
     const _origRenderAskListsSheets = renderAskLists;
     renderAskLists = function() {
       _origRenderAskListsSheets();
       muatAntreanTanyaSoalSheets_();
+      muatPaketDanMateriSheets_();
     };
+    muatPaketDanMateriSheets_();
 
     // PENGATURAN KONEKSI SHEETS & LOGO
     function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
