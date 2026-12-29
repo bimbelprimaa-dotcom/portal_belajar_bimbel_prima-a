@@ -16,7 +16,11 @@
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
-    .math-scroll { overflow-x: auto; max-width: 100%; }
+.math-scroll { overflow-x: auto; max-width: 100%; }
+    .rich-text-view { white-space: pre-line; line-height: 1.7; }
+    .rich-text-view b, .rich-text-view strong { font-weight: 800; }
+    .rich-text-view i, .rich-text-view em { font-style: italic; }
+    .rich-text-view u { text-decoration: underline; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -366,7 +370,21 @@
             <input id="newQuestionImgInput" type="file" accept="image/*" class="hidden" onchange="previewPkgImage_(event, 'question')" />
           </label>
         </div>
-        <textarea id="newQuestionText" rows="2" onpaste="handlePkgPasteImage_(event, 'question')" placeholder="Teks Soal (opsional jika mengunggah gambar, mendukung LaTeX seperti $\frac{1}{2} + \frac{3}{4}$)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white"></textarea>
+<div class="flex flex-wrap items-center gap-1.5 pb-1">
+          <button type="button" onclick="wrapFormatTag_('newQuestionText', 'b')" title="Tebal (Bold)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-extrabold">B</button>
+          <button type="button" onclick="wrapFormatTag_('newQuestionText', 'i')" title="Miring (Italic)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs italic font-semibold">I</button>
+          <button type="button" onclick="wrapFormatTag_('newQuestionText', 'u')" title="Garis Bawah (Underline)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs underline font-semibold">U</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '\n\n')" title="Tambah Jarak Paragraf" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold">↵ Spasi</button>
+          <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\frac{a}{b}$')" title="Pecahan" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">a/b Pecahan</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$x^{2}$')" title="Pangkat" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">x² Pangkat</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\sqrt{x}$')" title="Akar" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">√x Akar</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\times$')" title="Kali" class="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">×</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\div$')" title="Bagi" class="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">÷</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\le$')" title="Kurang dari sama dengan" class="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">≤</button>
+          <button type="button" onclick="insertAtCursor_('newQuestionText', '$\\ge$')" title="Lebih dari sama dengan" class="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-[#0B3B8C] text-xs font-bold">≥</button>
+        </div>
+        <textarea id="newQuestionText" rows="5" onpaste="handlePkgPasteImage_(event, 'question')" placeholder="Teks Soal (tekan Enter untuk jarak paragraf, atau blok kata lalu klik B / I / U)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white leading-relaxed"></textarea>
         <div id="newQuestionImgPreviewWrap" class="hidden items-center gap-3 bg-white border border-slate-200 p-2 rounded-xl">
           <img id="newQuestionImgPreview" src="" alt="Pratinjau Gambar Soal" class="max-h-28 rounded-lg border object-contain bg-slate-50" />
           <span id="newQuestionImgName" class="text-xs text-slate-600 flex-1 truncate"></span>
@@ -967,9 +985,9 @@ const cocokJenjang = (itemJenjang) => {
       const isKid = activeExam.jenjang === 'SD 1-5';
       document.getElementById('questionNumberLabel').textContent = `Soal No. ${currentQIndex + 1} dari ${activeExam.questions.length}`;
       const qBody = document.getElementById('questionBodyText');
-      qBody.className = isKid
-        ? 'math-scroll text-slate-900 text-lg sm:text-xl font-bold leading-relaxed mb-6'
-        : 'math-scroll text-slate-900 text-sm sm:text-base leading-relaxed mb-6';
+qBody.className = isKid
+        ? 'math-scroll rich-text-view text-slate-900 text-lg sm:text-xl font-bold mb-6'
+        : 'math-scroll rich-text-view text-slate-900 text-sm sm:text-base mb-6';
 qBody.innerHTML = `${qObj.q || ''}${qObj.qImage ? `<img src="${qObj.qImage}" alt="Gambar Soal" class="mt-3 max-h-80 rounded-xl border border-slate-200 object-contain bg-white" />` : ''}`;
 
 const isComplexPG = Boolean(
@@ -1142,7 +1160,7 @@ document.getElementById('resultSummaryText').textContent = `Benar ${correctCount
               <span>Soal No. ${idx + 1}</span>
               <span class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${isCorrect ? '✓ Benar' : '✕ Kurang Tepat'}</span>
             </div>
-            <p class="text-sm font-semibold text-slate-900 mb-2 math-scroll">${q.q}</p>
+<p class="text-sm font-semibold text-slate-900 mb-2 math-scroll rich-text-view">${q.q}</p>
             <p class="text-xs text-slate-700">Jawabanmu: <strong>${uAns !== null ? letters[uAns] + '. ' + q.options[uAns] : 'Tidak dijawab'}</strong> | Kunci: <strong class="text-emerald-700">${letters[q.answer]}. ${q.options[q.answer]}</strong></p>
             <div class="mt-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 math-scroll">
 <strong>Pembahasan:</strong> ${q.explanation}${q.explanationImage ? `<img src="${q.explanationImage}" alt="Gambar Pembahasan" class="mt-2 max-h-72 rounded-lg border border-slate-200 object-contain bg-white" />` : ''}            </div>
@@ -1505,6 +1523,29 @@ let draftQuestions = [];
       };
     }
 
+function wrapFormatTag_(elId, tag) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      const selected = el.value.substring(start, end) || 'teks';
+      const replacement = `<${tag}>${selected}</${tag}>`;
+      el.value = el.value.substring(0, start) + replacement + el.value.substring(end);
+      el.focus();
+      el.setSelectionRange(start + tag.length + 2, start + tag.length + 2 + selected.length);
+    }
+
+    function insertAtCursor_(elId, snippet) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.substring(0, start) + snippet + el.value.substring(end);
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    }
+
     function clearQuestionFormOnly_() {
       document.getElementById('newQuestionText').value = '';
       document.getElementById('newOptA').value = '';
@@ -1761,7 +1802,7 @@ const hasFormInput = Boolean(
         return;
       }
 
-      if (editingPackageId) {
+if (editingPackageId) {
         const idx = PACKAGES_DB.findIndex(p => p.id === editingPackageId);
         if (idx !== -1) {
           PACKAGES_DB[idx] = {
@@ -1775,10 +1816,10 @@ const hasFormInput = Boolean(
             questions: allQuestions,
             updatedAt: new Date().toISOString()
           };
+          const updatedPkg = PACKAGES_DB[idx];
+          savePackagesToStorage_();
+          kirimPaketKeSheets_(updatedPkg);
         }
-const updatedPkg = PACKAGES_DB[idx];
-        savePackagesToStorage_();
-        kirimPaketKeSheets_(updatedPkg);
         cancelEditTutorPackage_();
         renderTutorPackagesList_();
         alert('Perubahan paket soal berhasil disimpan & dipublikasikan!');
