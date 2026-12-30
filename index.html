@@ -710,7 +710,7 @@ function updateTutorPointBadge_() {
       const totalPoin = ASK_QUEUE_DB.filter(item => {
         const by = String(item.answeredBy || '').trim().toLowerCase();
         const hasReply = Boolean(item.reply && String(item.reply).trim());
-        const isAi = /ai/i.test(by);
+const isAi = /AI|System PRIMA-A/i.test(by);
         const yr = item.createdAt ? new Date(Number(item.createdAt)).getFullYear() : curYear;
         return hasReply && !isAi && by === myName && yr === curYear;
       }).length;
@@ -2081,7 +2081,7 @@ function saveSharedAskQueue_() {
 }
 
 function buatJawabanFallbackAI_(item) {
-  return `Jawaban Otomatis AI PRIMA-A (${item.jenjang} • ${item.mapel}): Identifikasi dulu data/rumus utama pada soal "${item.question}", susun langkah penyelesaian secara runtut, lalu verifikasi satuan/hasil akhirnya. (Catatan: aktif otomatis karena melewati batas 1×24 jam tanpa respon tentor.)`;
+  return `Jawaban dari System PRIMA-A: Pertanyaan Anda ("${item.question}") sudah melewati batas 1×24 jam dan akan segera dijawab langsung oleh sistem/tentor PRIMA-A.`;
 }
 
 async function kirimJawabanKeSheets_(idTanya, jawaban, dijawabOleh) {
@@ -2109,7 +2109,7 @@ function cekDanJawabOtomatis24Jam_() {
     const createdMs = Number(item.createdAt || 0);
     if (!item.reply && createdMs > 0 && (nowMs - createdMs) >= batasMs) {
       item.reply = buatJawabanFallbackAI_(item);
-      item.answeredBy = 'AI (Otomatis >24 Jam)';
+item.answeredBy = 'System PRIMA-A (Otomatis >24 Jam)';
       adaPerubahan = true;
       kirimJawabanKeSheets_(item.id, item.reply, item.answeredBy);
     }
