@@ -2358,8 +2358,18 @@ async function kirimPaketKeSheets_(pkg) {
         const remotePkgs = Array.isArray(res?.data?.paket_soal) ? res.data.paket_soal : [];
         if (remotePkgs.length) {
           const byId = new Map();
-          PACKAGES_DB.forEach(p => { if (p?.id) byId.set(String(p.id), p); });
-          remotePkgs.forEach(p => { if (p?.id) byId.set(String(p.id), p); });
+PACKAGES_DB.forEach(p => { if (p?.id) byId.set(String(p.id), p); });
+          remotePkgs.forEach(p => {
+            if (!p?.id) return;
+            const local = byId.get(String(p.id));
+            const localCount = Array.isArray(local?.questions) ? local.questions.length : 0;
+            const remoteCount = Array.isArray(p?.questions) ? p.questions.length : 0;
+            const localTime = Date.parse(local?.updatedAt || 0) || 0;
+            const remoteTime = Date.parse(p?.updatedAt || 0) || 0;
+            if (!local || remoteCount > localCount || (remoteCount === localCount && remoteTime >= localTime)) {
+              byId.set(String(p.id), p);
+            }
+          });
           PACKAGES_DB.length = 0;
           Array.from(byId.values()).forEach(p => PACKAGES_DB.push(p));
           savePackagesToStorage_();
@@ -2380,11 +2390,13 @@ async function kirimPaketKeSheets_(pkg) {
       document.head.appendChild(script);
     }
 
-    const _origRenderAskListsSheets = renderAskLists;
+const _origRenderAskListsSheets = renderAskLists;
     renderAskLists = function() {
       _origRenderAskListsSheets();
       muatAntreanTanyaSoalSheets_();
-      muatPaketDanMateriSheets_();
+      if (!editingPackageId && draftQuestions.length === 0) {
+        muatPaketDanMateriSheets_();
+      }
     };
     muatPaketDanMateriSheets_();
 
