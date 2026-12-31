@@ -2081,7 +2081,7 @@ function saveSharedAskQueue_() {
 }
 
 function buatJawabanFallbackAI_(item) {
-  return `Jawaban dari System PRIMA-A: Pertanyaan Anda ("${item.question}") sudah melewati batas 1×24 jam dan akan segera dijawab langsung oleh sistem/tentor PRIMA-A.`;
+  return `Jawaban dari System PRIMA-A: Pertanyaan Anda mengenai "${item.question}" telah tercatat. Demikian jawaban dari System PRIMA-A, semoga membantu. Jangan lupa tetaplah rajin belajar dan berliterasi.`;
 }
 
 async function kirimJawabanKeSheets_(idTanya, jawaban, dijawabOleh) {
