@@ -646,6 +646,27 @@ let replyPhotoMap = {}; // kunci: item.id
     let replyDraftMap = {}; // kunci: item.id
     let isSubmittingReply = false;
 
+    const WA_MANUAL_SENT_KEY = 'PRIMA_A_WA_MANUAL_SENT_V1';
+    function getWaManualSentSet_() {
+      try {
+        const raw = localStorage.getItem(WA_MANUAL_SENT_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+    function hideWaManualButton_(idTanya) {
+      const id = String(idTanya || '').trim();
+      if (!id) return;
+      const set = getWaManualSentSet_();
+      set.add(id);
+      try {
+        localStorage.setItem(WA_MANUAL_SENT_KEY, JSON.stringify(Array.from(set)));
+      } catch (_) {}
+      renderAskLists();
+    }
+
     function cacheReplyDraft_(id, textVal) {
       if (!id) return;
       replyDraftMap[String(id)] = textVal;
@@ -1384,10 +1405,12 @@ ${isAi ? '🔒 Dijawab oleh AI (Terkunci)' : `✓ Dibahas oleh ${namaPenjawab}`}
 ${item.replyPhoto ? `<img src="${item.replyPhoto}" alt="Foto pembahasan tentor" class="mt-2 max-h-72 rounded-lg border object-contain bg-white" />` : ''}
 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
   <span>Pembahas: <strong>${isAi ? (item.answeredBy || 'AI') : namaPenjawab}</strong></span>
-  ${(() => {
+${(() => {
+    const itemId = String(item.id || '').trim();
+    if (itemId && getWaManualSentSet_().has(itemId)) return '';
     const waUrl = buildWaManualUrl_(item.waMurid, item, namaPenjawab);
     return waUrl
-      ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">💬 Kirim WA Manual</a>`
+      ? `<a href="${waUrl}" target="_blank" rel="noopener" onclick="hideWaManualButton_('${itemId.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">💬 Kirim WA Manual</a>`
       : '';
   })()}
 </div>
@@ -1981,9 +2004,30 @@ loginWithToken = async function(role) {
     }
   }
 
-  if (rec) {
-    const recMuridId = String(rec.murid_id ?? rec.muridId ?? '').trim();
-    const m = muridArr.find(x => String(x.id_murid ?? x.id ?? '').trim() === recMuridId);
+if (rec) {
+    const cleanId_ = (v) => String(v ?? '').replace(/^'+/, '').trim();
+    const recMuridId = cleanId_(rec.murid_id ?? rec.muridId ?? '');
+    const recNama = String(rec.nama_murid ?? rec.namaMurid ?? rec.nama ?? rec.panggilan ?? '').trim().toLowerCase();
+
+let m = muridArr.find(x => cleanId_(x.id_murid ?? x.id) === recMuridId);
+    if (!m && recNama) {
+      m = muridArr.find(x =>
+        String(x.nama_lengkap ?? x.nama ?? '').trim().toLowerCase() === recNama ||
+        String(x.nama_panggilan ?? x.panggilan ?? '').trim().toLowerCase() === recNama
+      );
+    }
+    // Jika masih belum ketemu ATAU status terbaca tidak aktif, tarik ulang paksa dari Sheets (abaikan cache 5 menit)
+    if ((!m || String(m.status || 'Aktif').trim().toLowerCase() !== 'aktif') && gasUrl) {
+      const freshData = await getPortalDataCached_(gasUrl, true);
+      if (freshData && Array.isArray(freshData.murid) && freshData.murid.length) {
+        muridArr = freshData.murid;
+        m = muridArr.find(x => cleanId_(x.id_murid ?? x.id) === recMuridId) ||
+            (recNama ? muridArr.find(x =>
+              String(x.nama_lengkap ?? x.nama ?? '').trim().toLowerCase() === recNama ||
+              String(x.nama_panggilan ?? x.panggilan ?? '').trim().toLowerCase() === recNama
+            ) : null);
+      }
+    }
     const isRevoked = Boolean(rec.revoked || String(rec.status || '').toUpperCase() === 'DICABUT');
     const sisa = Number(m?.sisaKuota ?? m?.sisa_kuota ?? 0);
     const hasExplicitPaymentField = m && (
@@ -2002,9 +2046,9 @@ loginWithToken = async function(role) {
           )
         : (String(m.status || 'Aktif').toLowerCase() === 'aktif' && sisa > 0));
 
-    let alasan = '';
+let alasan = '';
     if (isRevoked) alasan = 'token dicabut admin.';
-    else if (!m || String(m.status || 'Aktif').toLowerCase() !== 'aktif') alasan = 'murid tidak aktif.';
+    else if (!m || String(m.status || 'Aktif').trim().toLowerCase() !== 'aktif') alasan = 'murid tidak aktif.';
     else if (!lunas) alasan = 'pembayaran belum lunas.';
     else if (sisa <= 0) alasan = 'paket PTM habis.';
 
